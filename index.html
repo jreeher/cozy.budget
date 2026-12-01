@@ -110,6 +110,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);
 .drop{position:relative;display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed #d6cbe8;border-radius:18px;padding:22px 14px;background:#fbf8fe;color:var(--soft);cursor:pointer}
 .drop.on{border-color:var(--lav);background:#f3eefc}
 .msg{margin:10px 0 0;font-size:15px}
+label.f:has(#e-spot),label.f:has([data-ed=spot]),label.f:has(#nb-spot){display:none}
 details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
 details.edit summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 .sheet{z-index:5}
@@ -143,12 +144,12 @@ body.playing .play{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}bod
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="Isometric house with six rooms, a yard, a savings garden with a gardener, and a water tower. Every object can hold a bill; red rings mark bills that are over budget."></canvas>
+<canvas id="c" tabindex="0" aria-label="Isometric house with six rooms, a yard, a savings garden with a gardener, and an emergency-fund tree. Every object can hold a bill; red rings mark bills that are over budget."></canvas>
 <div id="loading">Building your house…</div>
 <div id="lost" style="display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:24px;z-index:9"><div><p style="font-size:18px;margin:0 0 12px">The 3D view ran out of memory on this device.</p><button class="btn" onclick="location.reload()">Reload</button></div></div>
 
 <header class="hud">
- <div class="brand"><h1>Cozy Budget</h1><p>Where the money lives this month</p></div>
+ <div class="brand"><h1>Cozy Budget</h1><p>Every $10 is a flower</p></div>
  <nav class="months" id="months" aria-label="Month"></nav>
  <div class="stats" id="stats"></div>
 </header>
@@ -249,7 +250,7 @@ const SAMPLE={
   {name:'Camping trip',goal:1800,start:600,target:150,a:[150,150,200],account:'Ally HYSA ••7735'},
   {name:'Holiday gifts',goal:600,start:300,target:100,a:[100,100,50],account:'Christmas club ••2208'},
   {name:'Kids’ bikes',goal:400,start:80,target:40,a:[40,60,40],account:'Kids savings ••5512'}
- ]};
+ ]};const SAMPLE_MONTH=2;
 const GOAL_LOOK=[
  {icon:'car',plant:'cabbage',color:'#a6cff2',ink:'#1d456c'},
  {icon:'tent',plant:'sunflower',color:'#b4e09f',ink:'#2d5a24'},
@@ -262,7 +263,7 @@ try{const raw=localStorage.getItem(KEY);if(raw){const v=JSON.parse(raw);if(v&&Ar
 if(!S.tx||typeof S.tx!=='object')S.tx={};if(!S.rules||typeof S.rules!=='object')S.rules={};if(!(S.open0>=0))S.open0=600;
 function save(keepTx){if(!edited){for(let m=0;m<3;m++)if(m!==month&&typeof clearMonth==='function')clearMonth(m)}edited=true;{const me=document.getElementById('months');if(me)me.style.display=''}if(!keepTx&&S.tx)delete S.tx[month];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof updateMenuDot==='function'){updateMenuDot();if(persisted==null)askPersist()}}
 const SLOTS=10;
-let month=2;
+let month=SAMPLE_MONTH;
 const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(n)?Math.max(0,n):0};
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -284,7 +285,7 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.getEl
 const scene=new THREE.Scene();
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,1,420);
 const OFF=new THREE.Vector3(102,90,102);/* far back so the forest in front of the lot isn't clipped; the view is orthographic, so distance doesn't change the picture */
-const HOME=new THREE.Vector3(0,2.2,-0.5);
+const HOME=new THREE.Vector3(0,2.2,4.6);
 const focus=HOME.clone(),focusGoal=HOME.clone();
 let zoom=1,zoomGoal=1,baseZoom=1,halfH=20;
 scene.add(new THREE.HemisphereLight(0xfff4ef,0xb8a8e0,0.62));
@@ -321,30 +322,9 @@ function disc(p,r,c,x,y,z){const d=new THREE.Mesh(new THREE.CircleGeometry(r,40)
 
 /* ---------- Diorama base ---------- */
 const WALLS=[[-16.75,-0.15,-13.48,-13.02],[-16.95,-16.5,-13.3,3.3]];
-box(world,16.8,0.25,11.1,'#c2e2aa',-8.95,0,8.85,0.05);
-box(world,17.4,0.25,28.8,'#b6dca1',8.15,0,0.2,0.05);
-box(world,16,0.3,16.3,'#ebbd95',-8.5,0,-4.9,0.05);
-for(let x=-15.9;x<-8.2;x+=1.2)box(world,0.05,0.02,7.8,'#dca880',x,0.3,-1,0.01);
-floor(5.9,7.9,-13.5,-9,'#f6ead9','#ead6bf');floor(5.4,7.9,-7.75,-9,'#e8dcf5');floor(4.4,7.9,-2.75,-9,'#e0f3ec','#c9e9dd');
-floor(4.4,7.9,-5.75,-1,'#fde2d2');floor(2.9,7.9,-2.0,-1,'#efebf4','#ded7e8');
-box(world,16.6,6.6,0.45,'#f8dad5',-8.45,0,-13.25,0.1);box(world,0.45,6.6,16.6,'#f3cfd8',-16.73,0,-5,0.1);
-box(world,16,0.25,0.1,'#ffffff',-8.5,0.3,-13.0,0.03);box(world,0.1,0.25,16,'#ffffff',-16.48,0.3,-5,0.03);
-const led=B('#d4f0ff');box(world,16.6,0.16,0.22,led,-8.45,6.6,-13.12,0.05);box(world,0.22,0.16,16.6,led,-16.6,6.6,-5,0.05);
-const bulbA=B('#fff2b3'),bulbB=B('#ffc7d8');
-for(let i=0;i<28;i++){const f=i/27;mesh(world,sph(0.1),i%2?bulbA:bulbB,-16.3+f*15.6,5.95-0.38*Math.abs(Math.sin(f*Math.PI*4)),-12.92).castShadow=false}
-for(let i=0;i<26;i++){const f=i/25;mesh(world,sph(0.1),i%2?bulbB:bulbA,-16.42,5.95-0.38*Math.abs(Math.sin(f*Math.PI*4)),-12.7+f*15.4).castShadow=false}
-const kwM=M('#fbe4df'),capM=M('#ffffff');
-function kw(x1,z1,x2,z2){const h=1.5,t=0.3;WALLS.push(z1===z2?[x1,x2,z1-0.2,z1+0.2]:[x1-0.2,x1+0.2,z1,z2]);
- if(z1===z2){box(world,x2-x1,h,t,kwM,(x1+x2)/2,0.3,z1,0.08);box(world,x2-x1+0.04,0.08,t+0.08,capM,(x1+x2)/2,0.3+h,z1,0.03)}
- else{box(world,t,h,z2-z1,kwM,x1,0.3,(z1+z2)/2,0.08);box(world,t+0.08,0.08,z2-z1+0.04,capM,x1,0.3+h,(z1+z2)/2,0.03)}}
-[[-16.5,-14.2],[-12.4,-9.0],[-7.6,-3.0],[-1.8,-0.5]].forEach(([a,b])=>kw(a,-5,b,-5));
-kw(-10.5,-13,-10.5,-5);kw(-5,-13,-5,-11.6);kw(-5,-10.2,-5,-5);kw(-8,-5,-8,-1.2);kw(-8,0.4,-8,3);kw(-3.5,-5,-3.5,-2.6);kw(-3.5,-1.2,-3.5,3);
-function win(x,y,w,h){box(world,w+0.4,h+0.4,0.18,'#ffffff',x,y-0.2,-12.98,0.1);box(world,w,h,0.08,B('#d6efff'),x,y,-12.9,0.02);
- box(world,0.1,h,0.12,'#ffffff',x,y,-12.85,0.02);box(world,w,0.1,0.12,'#ffffff',x,y+h/2-0.05,-12.85,0.02)}
-win(-7.75,3.0,2.6,2.0);win(-13.0,3.9,1.8,1.4);
-box(world,0.8,2.6,0.26,'#d8c6f4',-9.6,2.5,-12.78,0.13);box(world,0.8,2.6,0.26,'#d8c6f4',-5.9,2.5,-12.78,0.13);box(world,4.0,0.1,0.1,'#fffaf3',-7.75,5.2,-12.8,0.04);
-[[-9.4,'#f7a6bf'],[-7.0,'#a6cff2']].forEach(([z,c])=>{box(world,0.12,1.4,1.1,'#ffffff',-16.45,3.2,z,0.05);box(world,0.06,1.1,0.8,c,-16.37,3.35,z,0.02)});
 
+box(world,34.2,0.25,38.2,'#bde0a5',-0.25,0,4.9,0.05);
+/* (the old dollhouse is gone: a log cabin is built further down) */
 /* ---------- Evergreen forest around the lot ---------- */
 {const fl=new THREE.Mesh(new THREE.CircleGeometry(150,48),M('#a9cf9b'));fl.rotation.x=-Math.PI/2;fl.position.y=0.01;fl.receiveShadow=true;world.add(fl);
  const merge=list=>{const pos=[],nor=[];for(const g0 of list){const g=g0.index?g0.toNonIndexed():g0;pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array)}
@@ -353,7 +333,7 @@ box(world,0.8,2.6,0.26,'#d8c6f4',-9.6,2.5,-12.78,0.13);box(world,0.8,2.6,0.26,'#
  const crown=merge([tier(1.25,1.7,1.45),tier(0.98,1.5,2.35),tier(0.66,1.3,3.15)]);crown.computeVertexNormals();
  const trunkG=new THREE.CylinderGeometry(0.16,0.22,0.9,6);trunkG.translate(0,0.45,0);
  let sd=4242;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- const X0=-17.6,X1=17.4,Z0=-14.7,Z1=14.9,pts=[];
+ const X0=-17.6,X1=17.4,Z0=-14.7,Z1=24.5,pts=[];
  for(let x=-96;x<=96;x+=2.5)for(let z=-96;z<=96;z+=2.5){const px=x+(r()-0.5)*2.2,pz=z+(r()-0.5)*2.2;
   const dx=Math.max(X0-px,0,px-X1),dz=Math.max(Z0-pz,0,pz-Z1),d=Math.hypot(dx,dz);if(d<=0)continue;
   const sc=0.75+r()*0.75+Math.min(d,30)/60,h=3.6*sc;
@@ -396,155 +376,145 @@ function floorAt(x,z){return inR(HOUSE,x,z)?0.3:0.25}
 const spot=(g,id,label,room,opt={})=>reg(g,id,Object.assign({label,room},opt));
 function hitBox(g,w,h,d,y=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),B('#000',{transparent:true,opacity:0,depthWrite:false}));m.position.y=y+h/2;m.userData.keep=true;g.add(m);return m}
 
-/* Kitchen */
-{const g=grp(world,-15.8,0.3,-12.2);box(g,1.7,4.1,1.5,'#bfe4d6',0,0,0,0.2);box(g,1.72,0.05,1.52,'#9fcdbb',0,2.65,0,0.02);
- box(g,0.1,0.8,0.1,'#ffffff',0.55,2.95,0.78,0.04);box(g,0.1,1.1,0.1,'#ffffff',0.55,1.25,0.78,0.04);
- [['#f7a6bf',-0.3,3.3],['#ffd76e',0.1,3.6],['#a6cff2',-0.2,1.9]].forEach(([c,x,y])=>mesh(g,sph(0.09),c,x,y,0.76));spot(g,'fridge','Fridge','Kitchen')}
-box(world,3.8,1.9,1.5,'#f4e4d6',-12.9,0.3,-12.25,0.1);box(world,4.0,0.15,1.65,'#ffffff',-12.9,2.2,-12.25,0.05);
-[-14.1,-12.9,-11.7].forEach(x=>box(world,1.1,1.35,0.07,'#cdbcee',x,0.55,-11.47,0.05));
-{const g=grp(world,-13.6,2.35,-12.2);[-0.4,0.4].forEach(x=>mesh(g,cyl(.3,.3,.06),'#4a4560',x,0.03,0));
- mesh(g,cyl(.34,.3,.5),'#f6a9bb',0.4,0.31,0);mesh(g,cyl(.36,.36,.06),'#ef98ad',0.4,0.59,0);mesh(g,sph(0.06),'#ffffff',0.4,0.66,0);
- const fl=new THREE.Mesh(cyl(.19,.25,.04),B('#8fd0ff'));fl.position.set(-0.4,0.07,0);fl.userData.keep=true;g.add(fl);
- box(g,1.5,0.25,0.15,'#4a4560',0,-0.2,0.78,0.05);spot(g,'stove','Stove','Kitchen',{floorY:2.35})}
-{const g=grp(world,-11.85,2.35,-12.2);box(g,1.1,0.05,0.85,'#dbe6ee',0,0,0,0.02);mesh(g,cyl(.06,.06,.7),'#c9d3dc',0,0.35,-0.42,{metalness:.3,roughness:.4});
- const arm=mesh(g,cyl(.05,.05,.45),'#c9d3dc',0,0.68,-0.22,{metalness:.3,roughness:.4});arm.rotation.x=Math.PI/2;mesh(g,sph(0.15),'#a6cff2',0.32,0.15,0.15);spot(g,'sink','Kitchen sink','Kitchen',{floorY:2.35})}
-{const g=grp(world,-14.55,2.35,-12.35);box(g,0.5,0.75,0.5,'#3d3a52',0,0,0,0.08);box(g,0.36,0.3,0.12,'#f6e7da',0,0.12,0.26,0.03);mesh(g,cyl(.14,.12,.24,14),'#ffffff',0,0.12,0.4);
- spot(g,'coffee','Coffee maker','Kitchen',{floorY:2.35,suggest:'Coffee runs',cat:'Food'})}
-box(world,3.8,0.12,0.7,'#fffaf3',-12.9,4.5,-12.65,0.04);
-[[-14.3,'#f7a6bf'],[-13.5,'#ffd76e'],[-12.4,'#bfe4d6'],[-11.6,'#d8c6f4']].forEach(([x,c],i)=>box(world,0.42,0.5+i%2*0.2,0.42,c,x,4.62,-12.65,0.13));
-{const g=grp(world,-13.4,0.3,-7.6);mesh(g,cyl(.9,.9,.12,28),'#ffffff',0,1.25,0);mesh(g,cyl(.12,.25,1.3,12),'#f4e4d6',0,0.65,0);
- [[-1.3,0,'#f7c9d7'],[1.3,0,'#d8c6f4'],[0,1.4,'#bfe4d6']].forEach(([x,z,c])=>{mesh(g,cyl(.38,.38,.18,18),c,x,0.9,z);mesh(g,cyl(.08,.12,.85,10),'#f4e4d6',x,0.42,z)});
- mesh(g,cyl(.2,.16,.3),'#a6cff2',-0.2,1.46,0.2);mesh(g,sph(0.24),'#ffd76e',0.3,1.48,-0.2);spot(g,'table','Kitchen table','Kitchen')}
-
-/* Bedroom */
-{const g=grp(world,-7.75,0.3,-10.6);box(g,3.2,2.4,0.3,'#d8c6f4',0,0,-2.25,0.15);box(g,3.0,0.7,4.2,'#f6e7da',0,0,0,0.15);box(g,2.8,0.45,4.0,'#ffffff',0,0.7,0,0.15);
- box(g,2.95,0.22,2.6,'#c9b8ea',0,1.08,0.85,0.1);[-0.7,0.7].forEach(x=>box(g,1.1,0.35,0.8,'#fff1c9',x,1.12,-1.4,0.15));spot(g,'bed','Bed','Bedroom')}
-{const g=grp(world,-5.7,0.3,-12.3);box(g,0.9,1.0,0.9,'#f6e7da',0,0,0,0.1);const l=new THREE.Mesh(sph(0.22),B('#fff3c9'));l.position.set(0,1.25,0);l.userData.keep=true;g.add(l);mesh(g,cyl(.06,.1,.25),'#cdbcee',0,1.13,0);spot(g,'nightstand','Nightstand','Bedroom')}
-{box(world,0.9,1.0,0.9,'#f6e7da',-9.8,0.3,-12.3,0.1);const l=new THREE.Mesh(sph(0.22),B('#fff3c9'));l.position.set(-9.8,1.55,-12.3);world.add(l)}
-disc(world,1.4,'#f7c9d7',-7.2,0.31,-6.6);
-{const g=grp(world,-10.0,0.3,-7.2,Math.PI/2);const wood='#f4e4d6';
- [-0.8,0.8].forEach(x=>box(g,0.12,4.0,0.9,wood,x,0,0,0.04));box(g,1.72,0.12,0.9,wood,0,3.88,0,0.04);box(g,1.6,4.0,0.08,'#e9d6c5',0,0,-0.41,0.02);
- [0,1.0,2.0,3.0].forEach((y,i)=>{box(g,1.5,0.1,0.85,wood,0,y,0,0.03);let x=-0.68;while(x<0.62){const w=0.12+rnd()*0.1,hh=0.55+rnd()*0.3;
-  if(!(i===3&&x>0.1))box(g,w,hh,0.6,['#f7a6bf','#a6cff2','#ffd76e','#d8c6f4','#bfe4d6','#f6b48f'][Math.floor(rnd()*6)],x+w/2,y+0.1,0.05,0.02);x+=w+0.03}});
- mesh(g,cyl(.18,.15,.3),'#f7a6bf',0.4,3.25,0.1);mesh(g,sph(0.25),'#8fcf86',0.4,3.55,0.1);spot(g,'bookshelf','Bookshelf','Bedroom')}
-{const g=grp(world,-5.9,0.31,-7.4,0.35);box(g,0.95,0.04,2.1,'#a9dcc6',0,0,0,0.02);const r=mesh(g,cyl(.16,.16,.95,14),'#a9dcc6',0,0.16,-1.05);r.rotation.z=Math.PI/2;
- mesh(g,cyl(.12,.12,.9,12),'#cdbcee',0.15,0.12,0.6).rotation.x=Math.PI/2;spot(g,'yoga','Yoga mat','Bedroom',{suggest:'Gym membership',cat:'Health'})}
-
-/* Bathroom */
-{const g=grp(world,-2.75,0.3,-12.15);box(g,3.6,1.1,1.7,'#ffffff',0,0,0,0.4);box(g,3.1,0.05,1.2,B('#bfe6ff'),0,1.0,0,0.02).userData.keep=true;
- mesh(g,cyl(.06,.06,.6),'#c9d3dc',-1.5,1.3,-0.65,{metalness:.3,roughness:.4});mesh(g,sph(0.18),'#ffd76e',0.8,1.12,0.2);spot(g,'tub','Bathtub','Bathroom')}
-{const g=grp(world,-2.75,3.0,-12.85);box(g,1.5,1.3,0.36,'#ffffff',0,0,0,0.08);box(g,1.2,1.0,0.04,B('#e4f3ff'),0,0.15,0.18,0.01).userData.keep=true;
- box(g,0.22,0.6,0.06,'#f0707a',0,0.35,0.22,0.03);box(g,0.6,0.22,0.06,'#f0707a',0,0.54,0.22,0.03);spot(g,'medcab','Medicine cabinet','Bathroom',{wall:true,bz:0.7})}
-{const g=grp(world,-4.35,0.3,-8.9);box(g,1.0,1.4,1.4,'#cdbcee',0,0,0,0.1);box(g,1.1,0.12,1.5,'#ffffff',0,1.4,0,0.04);mesh(g,cyl(.3,.25,.1),'#dbe6ee',0.05,1.54,0);spot(g,'vanity','Bathroom vanity','Bathroom')}
-{const g=grp(world,-1.3,0.3,-6.8);mesh(g,cyl(.42,.34,.75,20),'#ffffff',0,0.38,0);box(g,0.5,0.9,0.9,'#ffffff',0.45,0.3,0,0.1);mesh(g,cyl(.44,.44,.06,20),'#f2edf8',0,0.78,0);spot(g,'toilet','Toilet','Bathroom')}
-box(world,1.6,0.04,1.0,'#f7c9d7',-2.6,0.31,-10.4,0.03);mesh(world,cyl(.3,.24,.5),'#ffffff',-0.9,0.55,-5.7);mesh(world,sph(0.38),'#86c98a',-0.9,1.15,-5.7);
-
-/* Living room */
-disc(world,3.0,'#ecdcf7',-12.6,0.31,-1.0);{const r2=new THREE.Mesh(new THREE.RingGeometry(2.2,2.5,48),M('#f7c9d7'));r2.rotation.x=-Math.PI/2;r2.position.set(-12.6,0.315,-1.0);r2.receiveShadow=true;world.add(r2)}
-box(world,1.1,1.0,4.4,'#d6c5f1',-15.95,0.3,-1.0,0.14);
-{const g=grp(world,-16.05,1.3,-1.3);box(g,0.5,0.25,0.8,'#3d3a52',0,0,0,0.05);box(g,0.16,1.8,3.1,'#3d3a52',0,0.25,0,0.06);
- const tv=canvasTex(256,144,x=>{const gr=x.createLinearGradient(0,0,0,144);gr.addColorStop(0,'#bfe3ff');gr.addColorStop(1,'#ffd6e4');x.fillStyle=gr;x.fillRect(0,0,256,144);
-  x.fillStyle='#fff3b0';x.beginPath();x.arc(190,46,20,0,7);x.fill();x.fillStyle='#b6dca1';x.beginPath();x.ellipse(70,150,120,56,0,0,7);x.fill();x.fillStyle='#9fd18c';x.beginPath();x.ellipse(210,160,110,60,0,0,7);x.fill()});
- const sc=new THREE.Mesh(new THREE.PlaneGeometry(2.9,1.6),new THREE.MeshBasicMaterial({map:tv.t}));sc.rotation.y=Math.PI/2;sc.position.set(0.09,1.15,0);sc.userData.keep=true;g.add(sc);spot(g,'tv','TV','Living room',{floorY:0.3})}
-let routerLed;
-{const g=grp(world,-16.0,1.3,0.8);box(g,0.55,0.22,0.42,'#ffffff',0,0,0,0.06);[-0.18,0.18].forEach(z=>mesh(g,cyl(.025,.025,.5),'#ffffff',-0.1,0.45,z));
- routerLed=new THREE.Mesh(sph(0.04),B('#6be3a8'));routerLed.position.set(0.28,0.12,0);routerLed.userData.keep=true;g.add(routerLed);hitBox(g,0.9,0.9,0.9);spot(g,'router','Wi-Fi router','Living room',{floorY:0.3,bz:0.3})}
-{const s=grp(world,-10.2,0.3,-1.0);box(s,1.8,0.9,4.0,'#f4a7b9',0,0,0,0.25);box(s,0.6,2.0,4.0,'#ee96ac',0.85,0,0,0.25);
- [-2.05,2.05].forEach(z=>box(s,2.1,1.4,0.55,'#ee96ac',0.1,0,z,0.22));[-0.95,0.95].forEach(z=>box(s,1.3,0.35,1.8,'#f8bfcd',-0.1,0.9,z,0.15));
- const p1=box(s,0.28,0.8,0.8,'#fff1c9',0.4,1.2,-1.1,0.14);p1.rotation.z=0.2;const p2=box(s,0.28,0.8,0.8,'#d8c6f4',0.4,1.2,1.0,0.14);p2.rotation.z=0.25;
- mesh(s,sph(0.26),'#fffaf3',0,1.55,0.2);mesh(s,sph(0.18),'#fffaf3',0,1.95,0.2);[-0.08,0.08].forEach(z=>{const e=mesh(s,sph(0.06),'#fffaf3',0,2.18,0.2+z);e.scale.set(1,2.2,1)});spot(s,'sofa','Sofa','Living room')}
-box(world,1.4,0.75,2.2,'#f4e4d6',-13.2,0.3,-1.0,0.15);box(world,1.6,0.12,2.4,'#ffffff',-13.2,1.05,-1.0,0.05);mesh(world,cyl(.14,.12,.28),'#a6cff2',-13.4,1.31,-1.6);
-{const g=grp(world,-13.15,1.17,-0.5);box(g,0.45,0.07,0.85,'#4a4560',0,0,0,0.03);box(g,0.38,0.012,0.74,B('#bfe6ff'),0,0.065,0,0.004).userData.keep=true;hitBox(g,1.2,0.6,1.4);spot(g,'phone','Phone','Living room',{floorY:1.17})}
-{const g=grp(world,-8.9,0.3,-4.1);mesh(g,cyl(.4,.45,.12),'#cdbcee',0,0.06,0);mesh(g,cyl(.05,.05,3.0),'#ffffff',0,1.6,0);
- const sh=new THREE.Mesh(cyl(.42,.7,.8,24,true),new THREE.MeshStandardMaterial({color:'#fff0c4',emissive:'#ffd98a',emissiveIntensity:.55,side:THREE.DoubleSide,roughness:.9}));
- sh.position.y=3.15;sh.userData.keep=true;shade(sh);g.add(sh);const bl=new THREE.Mesh(sph(0.15),B('#fff6d8'));bl.position.y=2.95;bl.userData.keep=true;g.add(bl);
- const pl=new THREE.PointLight(0xffd9a0,0.5,9);pl.position.y=3.0;g.add(pl);spot(g,'lamp','Floor lamp','Living room')}
-{const g=grp(world,-15.7,0.3,2.2);mesh(g,cyl(.45,.36,.8),'#f7c9d7',0,0.4,0);[[0,1.2,0,.55],[.35,1.6,.15,.4],[-.3,1.7,-.1,.42],[.05,2.1,0,.35]].forEach(([x,y,z,r])=>mesh(g,sph(r),'#86c98a',x,y,z));spot(g,'plant','Houseplant','Living room')}
-
-/* Kids' room */
-{const g=grp(world,-6.95,0.3,-3.0);box(g,1.9,0.6,3.2,'#ffd9a8',0,0,0,0.15);box(g,1.75,0.4,3.0,'#ffffff',0,0.6,0,0.15);
- box(g,1.85,0.18,2.0,'#a6cff2',0,0.95,0.5,0.08);box(g,1.1,0.3,0.6,'#fff1c9',0,1.0,-1.2,0.12);mesh(g,sph(0.22),'#f7c9d7',0.35,1.25,-0.6);spot(g,'kidbed','Kid’s bed','Kids’ room')}
-{const g=grp(world,-4.4,0.3,-4.1);box(g,1.5,0.35,1.1,'#d8c6f4',0,0.3,0,0.08);box(g,1.6,0.08,1.2,'#d8c6f4',0,1.25,0,0.03);
- [-0.75,0.75].forEach(x=>[-0.55,0.55].forEach(z=>box(g,0.1,1.3,0.1,'#d8c6f4',x,0,z,0.04)));
- for(let i=-0.5;i<=0.51;i+=0.25){box(g,0.05,0.65,0.05,'#ffffff',i,0.65,0.55,0.02);box(g,0.05,0.65,0.05,'#ffffff',i,0.65,-0.55,0.02)}
- box(g,1.3,0.12,0.9,'#fff1c9',0,0.65,0,0.05);spot(g,'crib','Crib','Kids’ room',{suggest:'Childcare',cat:'Family'})}
-disc(world,1.3,'#fff1c9',-5.6,0.31,-0.3);
-{const g=grp(world,-5.5,0.3,1.7);box(g,1.6,0.9,1.0,'#ffd9a8',0,0,0,0.15);box(g,1.7,0.24,1.1,'#cdbcee',0,0.9,0,0.12);
- mesh(g,sph(0.36),'#a6cff2',1.1,0.36,-0.4);mesh(g,sph(0.37),'#ffffff',1.1,0.36,-0.4).scale.set(1,0.25,1.01);
- box(g,0.34,0.34,0.34,'#f7a6bf',-1.15,0,-0.6,0.06);box(g,0.34,0.34,0.34,'#ffd76e',-1.1,0.34,-0.58,0.06);box(g,0.34,0.34,0.34,'#bfe4d6',-0.75,0,-0.95,0.06);spot(g,'toychest','Toy chest','Kids’ room')}
-
-/* Laundry */
-{const g=grp(world,-2.0,0.3,-4.25);[[-0.7,'#bfe6ff'],[0.7,'#e2d6f6']].forEach(([x,c])=>{box(g,1.25,1.6,1.2,'#ffffff',x,0,0,0.15);const d=mesh(g,cyl(.38,.38,.06,24),c,x,0.75,0.61);d.rotation.x=Math.PI/2;box(g,0.9,0.12,0.1,'#cdbcee',x,1.32,0.59,0.03)});spot(g,'washer','Washer & dryer','Laundry')}
-{const g=grp(world,-2.0,0.3,0.9);mesh(g,cyl(.62,.52,.85,22),'#e8d3b2',0,0.43,0);
- [['#f7a6bf',-.18,.1],['#a6cff2',.22,-.1],['#fff1c9',0,.25]].forEach(([c,x,z])=>{const s=mesh(g,sph(0.28),c,x,0.92,z);s.scale.set(1,.6,1)});spot(g,'basket','Laundry basket','Laundry')}
-box(world,2.6,0.1,0.6,'#fffaf3',-2.0,2.6,-4.6,0.03);[['#a6cff2',-2.8],['#f7a6bf',-2.2],['#bfe4d6',-1.5]].forEach(([c,x])=>box(world,0.4,0.6,0.4,c,x,2.7,-4.6,0.1));
-
-/* Front yard */
-box(world,4.8,0.06,8.6,'#ddd6e6',-13.2,0.25,8.6,0.04);
-{const g=grp(world,-13.2,0.31,8.3);box(g,2.3,1.05,4.1,'#8ec5e8',0,0.42,0,0.38);box(g,2.0,0.95,2.3,'#d7eefc',0,1.42,-0.25,0.34);box(g,2.06,0.12,2.36,'#8ec5e8',0,2.3,-0.25,0.06);
- [[1.1,1.35],[-1.1,1.35],[1.1,-1.35],[-1.1,-1.35]].forEach(([x,z])=>{const w=mesh(g,cyl(.45,.45,.35,20),'#4a4560',x,0.45,z);w.rotation.z=Math.PI/2;const hc=mesh(g,cyl(.2,.2,.37,14),'#ffffff',x,0.45,z);hc.rotation.z=Math.PI/2});
- [-0.7,0.7].forEach(x=>box(g,0.45,0.25,0.06,'#fff3b0',x,0.95,2.05,0.04));spot(g,'car','Car','Yard')}
-{const g=grp(world,-10.2,0.25,12.0);box(g,0.85,1.0,0.5,'#f0707a',0,0,0,0.1);box(g,0.5,0.12,0.12,'#d9505d',0,1.0,0,0.05);const sp=mesh(g,cyl(.06,.08,.5),'#ffd76e',0.35,1.15,0);sp.rotation.z=-0.7;spot(g,'gascan','Gas can','Yard')}
-{const g=grp(world,-1.6,0.25,5.4);box(g,0.2,1.4,0.2,'#c99c76',0,0,0,0.04);box(g,0.65,0.65,1.0,'#a6cff2',0,1.4,0,0.28);
- box(g,0.05,0.5,0.1,'#f0707a',0.36,1.65,-0.25,0.02);box(g,0.05,0.12,0.3,'#f0707a',0.36,2.08,-0.15,0.02);spot(g,'mailbox','Mailbox','Yard')}
-{const g=grp(world,-8.9,0.25,5.0,0.5);const fr='#f47c8e';
- [-0.75,0.75].forEach(z=>{const w=mesh(g,new THREE.TorusGeometry(0.48,0.06,8,28),'#3d3a52',0,0.55,z);w.rotation.y=Math.PI/2;mesh(g,cyl(.06,.06,.1,10),'#ffffff',0,0.55,z).rotation.z=Math.PI/2});
- const tube=(y1,z1,y2,z2,c=fr,r=0.05)=>{const l=Math.hypot(y2-y1,z2-z1),m=mesh(g,cyl(r,r,l,8),c,0,(y1+y2)/2,(z1+z2)/2);m.rotation.x=Math.atan2(z2-z1,y2-y1);return m};
- tube(0.55,-0.75,0.95,-0.1);tube(0.95,-0.1,0.55,0.15);tube(0.55,0.15,0.55,-0.75);tube(0.95,-0.1,1.05,0.55);tube(1.05,0.55,0.55,0.75);tube(0.55,0.15,1.1,0.05);
- box(g,0.18,0.07,0.36,'#3d3a52',0,1.12,0.02,0.03);const hb=mesh(g,cyl(.04,.04,.6,8),'#3d3a52',0,1.22,0.55);hb.rotation.z=Math.PI/2;box(g,0.3,0.25,0.3,'#fff1c9',0,1.0,0.9,0.05);
- g.rotation.z=0.12;spot(g,'bike','Bike','Yard',{suggest:'Bike upkeep',cat:'Transportation'})}
-{const g=grp(world,-3.6,0.25,8.0,-0.3);box(g,1.8,1.3,1.8,'#f6b48f',0,0,0,0.1);const rg=new THREE.CylinderGeometry(1.2,1.2,2.2,3,1);rg.rotateX(-Math.PI/2);const roof=new THREE.Mesh(rg,M('#d8857a'));roof.position.set(0,1.3+0.6,0);shade(roof);g.add(roof);
- box(g,0.7,0.85,0.06,'#5a4a63',0,0,0.9,0.3);box(g,0.9,0.18,0.5,'#cdbcee',0.9,0,1.3,0.08);mesh(g,sph(0.12),'#f0707a',0,1.0,0.94);spot(g,'doghouse','Doghouse','Yard',{suggest:'Pet care',cat:'Pets'})}
-{const g=grp(world,-8.4,0.25,9.6);mesh(g,cyl(.04,.04,1.0,8),'#3d3a52',0.3,0.5,0.15);mesh(g,cyl(.04,.04,1.0,8),'#3d3a52',-0.3,0.5,0.15);mesh(g,cyl(.04,.04,1.0,8),'#3d3a52',0,0.5,-0.35);
- mesh(g,new THREE.SphereGeometry(0.55,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),'#3d3a52',0,1.25,0);mesh(g,new THREE.SphereGeometry(0.55,20,10,0,Math.PI*2,0,Math.PI/2),'#f0707a',0,1.27,0);mesh(g,sph(0.08),'#ffffff',0,1.85,0);
- spot(g,'grill','Grill','Yard',{suggest:'Eating out',cat:'Food'})}
-[[-6.2,4.0],[-5.9,5.8],[-6.1,7.6],[-5.7,9.4],[-5.9,11.2],[-5.6,13.0]].forEach(([x,z])=>mesh(world,cyl(.55,.55,.08,20),'#f2edf8',x,0.29,z));
-{mesh(world,cyl(.18,.24,1.4),'#c99c76',-2.9,0.95,11.8);[[0,2.3,0,1.0],[.6,2.0,.3,.7],[-.5,2.1,-.3,.75],[.1,2.95,0,.65]].forEach(([x,y,z,r])=>mesh(world,sph(r),'#9dd28d',-2.9+x,y,11.8+z))}
-[[-0.9,13.8,.55],[-16.7,4.0,.5],[-8.6,13.9,.5]].forEach(([x,z,r])=>mesh(world,sph(r),'#8fcc82',x,0.25+r*0.7,z));
-{const g=grp(world,-16.2,0.25,13.8);mesh(g,sph(0.6),'#8fcc82',-0.4,0.42,-0.2);mesh(g,sph(0.45),'#8fcc82',0.4,0.32,0.2);}
-for(let i=0;i<16;i++){const x=-8.0+rnd()*1.4,z=10.8+rnd()*2.8;mesh(world,sph(0.1),['#f7a6bf','#ffd76e','#ffffff','#d8c6f4'][i%4],x,0.38,z).castShadow=false}
-
+/* ---------- Flower patches: a bud per $10, blooming as money is spent; over budget, flowers wilt ---------- */
+function mergeGeo(list){const pos=[],nor=[];for(const g0 of list){const g=g0.index?g0.toNonIndexed():g0;pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array)}
+ const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return o}
+const FLG=(()=>{const st=new THREE.CylinderGeometry(0.035,0.045,0.52,5);st.translate(0,0.26,0);
+ const lf=[-1,1].map(d=>{const l=new THREE.SphereGeometry(0.1,6,4);l.scale(1.5,0.35,0.7);l.rotateZ(d*0.5);l.translate(d*0.1,0.18+(d>0?0.07:0),0);return l});
+ const pets=[];for(let i=0;i<5;i++){const a=i/5*Math.PI*2,p=new THREE.SphereGeometry(0.13,7,4);p.scale(1,0.4,0.72);p.rotateY(-a);p.translate(Math.cos(a)*0.145,0,Math.sin(a)*0.145);pets.push(p)}
+ const c=new THREE.SphereGeometry(0.085,7,5);c.scale(1,0.8,1);
+ const stem=mergeGeo([st,...lf]);stem.computeVertexNormals();const pet=mergeGeo(pets);pet.computeVertexNormals();return {stem,pet,ctr:c}})();
+const flStemM=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85,flatShading:true}),flPetM=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.7,flatShading:true}),
+ flGoldM=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.32,metalness:.55,flatShading:true,emissive:'#5a3c00',emissiveIntensity:.25});
+const C_GREEN=new THREE.Color('#6fb466'),C_BUD=new THREE.Color('#9bd17f'),C_DEADSTEM=new THREE.Color('#b39a62'),C_DEAD=new THREE.Color('#a98564'),C_CTR=new THREE.Color('#ffd76e'),C_DEADCTR=new THREE.Color('#7a5a3e'),C_GOLD=new THREE.Color('#ffc93c');
+class Patch{constructor(parent,pts,color,gold,type){const n=pts.length;this.n=n;this.pts=pts;this.T=FTYPES[(type||0)%FTYPES.length];this.col=this.T.col;this.gold=!!gold;this.mul=Math.min(1.5,FSP/0.56);
+  this.stem=new THREE.InstancedMesh(FLG.stem,flStemM,n);this.pet=new THREE.InstancedMesh(this.T.pet,gold?flGoldM:flPetM,n);this.ctr=new THREE.InstancedMesh(this.T.ctr,gold?flGoldM:flPetM,n);
+  for(const m of [this.stem,this.pet,this.ctr]){m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;parent.add(m)}
+  this.b=new Float32Array(n);this.d=new Float32Array(n);this.tb=new Float32Array(n);this.td=new Float32Array(n);this.wait=new Float32Array(n);this.yaw=pts.map((p,i)=>((i*2.399)%6.283));
+  this.dirty=true;this.write(true)}
+ set(bloom,dead,snap){let k=0;for(let i=0;i<this.n;i++){const nb=i<bloom?1:0,nd=i<dead?1:0;if(!snap&&(nb!==this.tb[i]||nd!==this.td[i])&&this.wait[i]<=0)this.wait[i]=Math.min(2.5,(k++)*0.035);this.tb[i]=nb;this.td[i]=nd;if(snap){this.b[i]=nb;this.d[i]=nd;this.wait[i]=0}}this.dirty=true;if(snap)this.write(true)}
+ update(dt){if(!this.dirty)return;let moving=false;const r=1-Math.exp(-dt*5);
+  for(let i=0;i<this.n;i++){if(this.wait[i]>0){this.wait[i]-=dt;moving=true;continue}const db=this.tb[i]-this.b[i],dd=this.td[i]-this.d[i];
+   if(Math.abs(db)>0.002||Math.abs(dd)>0.002){this.b[i]+=db*r;this.d[i]+=dd*r;moving=true}else{this.b[i]=this.tb[i];this.d[i]=this.td[i]}}
+  this.write(false);this.dirty=moving}
+ write(){const m=FL_M,q=FL_Q,e=FL_E,s3=FL_S,p3=FL_P,head=FL_H,c=FL_C;
+  for(let i=0;i<this.n;i++){const b=this.b[i],d=this.d[i],pt=this.pts[i],yaw=this.yaw[i];
+   e.set(d*0.75,yaw,0,'YXZ');q.setFromEuler(e);const sc=1.2*this.mul*(0.72+0.28*b)*(1-0.18*d);p3.set(pt[0],pt[1],pt[2]);s3.set(sc,sc*(1-0.25*d),sc);m.compose(p3,q,s3);this.stem.setMatrixAt(i,m);
+   head.makeTranslation(0,0.52,0);FL_M2.copy(m).multiply(head);const ps=Math.max(0.001,b*(1-0.3*d));FL_M3.makeScale(ps,ps*(1-0.4*d),ps);this.pet.setMatrixAt(i,FL_M3.premultiply(FL_M2));
+   const cs=0.75+0.35*b;FL_M3.makeScale(cs,cs,cs);this.ctr.setMatrixAt(i,FL_M3.premultiply(FL_M2));
+   c.copy(C_GREEN).lerp(C_DEADSTEM,d);this.stem.setColorAt(i,c);
+   c.copy(this.gold?C_GOLD:this.col).lerp(C_DEAD,d);this.pet.setColorAt(i,c);
+   c.copy(C_BUD).lerp(this.gold?C_GOLD:this.T.ctrCol,b).lerp(C_DEADCTR,d);this.ctr.setColorAt(i,c)}
+  for(const mm of [this.stem,this.pet,this.ctr]){mm.instanceMatrix.needsUpdate=true;if(mm.instanceColor)mm.instanceColor.needsUpdate=true}}
+ dispose(){for(const mm of [this.stem,this.pet,this.ctr]){if(mm.parent)mm.parent.remove(mm);if(mm.dispose)mm.dispose()}}}
+const FL_M=new THREE.Matrix4(),FL_M2=new THREE.Matrix4(),FL_M3=new THREE.Matrix4(),FL_H=new THREE.Matrix4(),FL_Q=new THREE.Quaternion(),FL_E=new THREE.Euler(),FL_S=new THREE.Vector3(),FL_P=new THREE.Vector3(),FL_C=new THREE.Color();
+/* every field grows its own kind of flower: petals (coloured per instance) and a centre */
+const FTYPES=(()=>{const T=[],S3=(r,ws=7,hs=5)=>new THREE.SphereGeometry(r,ws,hs),fin=(list)=>{const g=mergeGeo(list);g.computeVertexNormals();return g};
+ const ring=(n,r,make)=>{const out=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,p=make(i);p.rotateY(-a);p.translate(Math.cos(a)*r,0,Math.sin(a)*r);out.push(p)}return out};
+ const petal=(len,wid,thick=0.35)=>{const p=S3(len);p.scale(1,thick,wid/len);return p};
+ const add=(name,col,ctrCol,pet,ctr)=>T.push({name,col:new THREE.Color(col),ctrCol:new THREE.Color(ctrCol),pet:fin(pet),ctr:fin(ctr)});
+ add('Daisies','#ffffff','#ffcf3d',ring(9,0.15,()=>petal(0.13,0.05)),[(()=>{const c=S3(0.07);c.scale(1,0.7,1);return c})()]);
+ add('Tulips','#f78fae','#f78fae',ring(3,0.06,()=>{const p=S3(0.11);p.scale(0.75,1.5,0.6);p.translate(0,0.08,0);return p}),[S3(0.06)]);
+ add('Sunflowers','#ffc531','#7a4a26',ring(12,0.2,()=>petal(0.12,0.06)),[(()=>{const c=S3(0.12,9,6);c.scale(1,0.5,1);return c})()]);
+ add('Lavender','#a58ee6','#a58ee6',Array.from({length:7},(_,i)=>{const p=S3(0.055);p.scale(1,1.4,1);p.translate(((i%2)-0.5)*0.05,0.06+i*0.075,((i%3)-1)*0.03);return p}),[S3(0.045)]);
+ add('Roses','#e8505f','#c93a4a',ring(5,0.07,()=>{const p=S3(0.1);p.scale(0.8,0.9,0.5);p.translate(0,0.03,0);return p}),[(()=>{const c=S3(0.085);c.scale(1,1.05,1);c.translate(0,0.05,0);return c})()]);
+ add('Poppies','#ff7a45','#2d2a3a',ring(4,0.11,()=>{const p=S3(0.13);p.scale(1,0.4,0.95);p.rotateZ(-0.35);return p}),[S3(0.06)]);
+ add('Hydrangeas','#8fb8ff','#8fb8ff',[[0,0.1,0],[0.11,0.05,0],[-0.11,0.05,0],[0,0.05,0.11],[0,0.05,-0.11],[0.08,0.14,0.08],[-0.08,0.14,-0.08],[0.08,0.14,-0.08],[-0.08,0.14,0.08],[0,0.2,0]].map(([x,y,z])=>{const p=S3(0.07,6,4);p.translate(x,y,z);return p}),[S3(0.06)]);
+ add('Cosmos','#e86fc0','#ffd76e',ring(8,0.16,()=>petal(0.13,0.08,0.25)),[S3(0.05)]);
+ add('Marigolds','#ff9f2e','#e07d10',[...ring(10,0.1,()=>petal(0.09,0.06,0.6)),...ring(7,0.05,()=>{const p=petal(0.07,0.05,0.7);p.translate(0,0.05,0);return p})],[(()=>{const c=S3(0.07);c.translate(0,0.07,0);return c})()]);
+ add('Bluebells','#6f8ff0','#6f8ff0',[0,1,2].map(i=>{const b=new THREE.ConeGeometry(0.07,0.13,7,1,true);b.rotateX(Math.PI);b.translate(Math.cos(i*2.1)*0.1,-0.05-i*0.04,Math.sin(i*2.1)*0.1);return b}),[S3(0.04)]);
+ add('Lilies','#ffb08a','#e2554a',ring(6,0.12,()=>{const p=petal(0.15,0.05,0.3);p.rotateZ(0.45);return p}),[(()=>{const c=S3(0.035);c.translate(0,0.06,0);return c})()]);
+ add('Alliums','#b57ce8','#b57ce8',[(()=>{const g=new THREE.IcosahedronGeometry(0.15,1);g.translate(0,0.08,0);return g})()],[S3(0.05)]);
+ add('Zinnias','#ff5f7a','#ffd76e',[...ring(12,0.14,()=>petal(0.11,0.06,0.3)),...ring(8,0.08,()=>{const p=petal(0.08,0.05,0.4);p.translate(0,0.03,0);return p})],[S3(0.05)]);
+ add('Forget-me-nots','#9fd3ff','#fff1a6',[[0.08,0],[-0.08,0.02],[0,0.09],[0.02,-0.09],[0.1,0.09]].flatMap(([x,z])=>ring(5,0.05,()=>petal(0.045,0.035)).map(p=>{p.translate(x,0,z);return p})),[S3(0.03)]);
+ return T})();
+const PATCHES=new Set();
 /* ---------- Garden ---------- */
 const white=M('#ffffff');
-for(let x=0.2;x<17;x+=0.7)box(world,0.26,1.3,0.12,white,x,0.25,-13.9,0.06).castShadow=false;
-for(let z=-13.5;z<14.4;z+=0.7)box(world,0.12,1.3,0.26,white,17.0,0.25,z,0.06).castShadow=false;
-box(world,17,0.12,0.08,white,8.6,0.95,-13.82,0.03);box(world,0.08,0.12,28,white,16.92,0.95,0.4,0.03);
-{const g=grp(world,15.6,0.25,12.8,-0.6);mesh(g,cyl(.4,.45,.7),'#a6cff2',0,0.35,0);const sp=mesh(g,cyl(.05,.08,.8),'#a6cff2',0.55,0.6,0);sp.rotation.z=-0.9;
- const hd=new THREE.Mesh(new THREE.TorusGeometry(.3,.05,8,20,Math.PI),M('#a6cff2'));hd.position.set(-0.1,0.7,0);g.add(shade(hd))}
-{const g=grp(world,2.5,0.25,2.4,Math.PI/2);box(g,2.6,2.2,2.2,'#bfe4d6',0,0,0,0.08);const rg=new THREE.CylinderGeometry(1.45,1.45,3.0,3,1);rg.rotateZ(Math.PI/2);rg.rotateX(-Math.PI/2);const roof=new THREE.Mesh(rg,M('#d8857a'));roof.scale.set(1,0.7,1);roof.position.set(0,2.2+0.725*0.7,0);shade(roof);g.add(roof);
- box(g,0.9,1.6,0.06,'#f6e7da',0.3,0,1.11,0.04);mesh(g,sph(0.06),'#3d3a52',0.62,0.8,1.16);box(g,0.6,0.5,0.06,B('#d6efff'),-0.75,1.05,1.11,0.02).userData.keep=true;
- const rk=mesh(g,cyl(.04,.04,1.7,8),'#c99c76',-1.2,0.85,1.25);rk.rotation.z=0.2;spot(g,'shed','Tool shed','Garden',{suggest:'Home repairs',cat:'Home'})}
-
+{const pathM=M('#ece1cf'),edgeM=M('#d9cbb4');box(world,1.9,0.05,30.6,pathM,0,0.25,8.9,0.04);box(world,15.4,0.05,1.5,pathM,8.65,0.25,8.8,0.04);
+ box(world,0.12,0.09,29.0,edgeM,-0.98,0.25,9.5,0.03);box(world,0.12,0.09,13.0,edgeM,0.98,0.25,1.5,0.03);box(world,0.12,0.09,14.4,edgeM,0.98,0.25,16.8,0.03);
+ /* little garden signs for the three sections */
+ {const sec=(t,x,z,c,ry)=>{const tex=canvasTex(256,96,cx=>{cx.fillStyle='#fffaf3';rrect(cx,0,0,256,96,18);cx.fill();cx.fillStyle=c;rrect(cx,8,8,240,80,13);cx.fill();cx.fillStyle='#3d3a52';cx.font='700 46px Fredoka, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,128,50)});
+   const g=grp(world,x,0.25,z,ry);mesh(g,cyl(.06,.06,1.6,6),'#a9785a',0,0.8,0);const side=M('#fffaf3');const m=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.64,0.06),[side,side,side,side,new THREE.MeshStandardMaterial({map:tex.t,roughness:.9}),side]);m.position.y=1.65;shade(m);g.add(m)};
+  document.fonts&&document.fonts.ready.then(()=>{});sec('Needs',-2.3,-3.3,'#d8c6f4',-0.4);sec('Wants',2.3,-3.3,'#f7b3c8',0.4);sec('Savings',2.3,8.8,'#ffd978',-0.2)}
+ /* lanterns along the path */
+ [[-1.4,2.0],[1.4,2.0],[-1.4,15.0],[1.4,15.0]].forEach(([x,z])=>{mesh(world,cyl(.05,.06,1.3,6),'#5a5470',x,0.9,z);const lb=mesh(world,sph(0.16),B('#ffe08a'),x,1.62,z);lb.userData.keep=true;mesh(world,cyl(.2,.12,.12,6),'#5a5470',x,1.82,z)});
+ }
+/* ---------- Log cabin ---------- */
+const cabinSmoke=[];let CAB_CHIM;
+{const C=grp(world,0,0.25,-10.6),W=6.4,D=4.8,H=3.1,R=0.2,woods=['#b9835a','#c48f63','#ad774f'],endM=M('#f2d4a8');
+ box(C,W+0.9,0.3,D+0.9,'#a99bb8',0,0,0,0.06);
+ const nl=Math.round(H/(R*2));for(let i=0;i<nl;i++){const y=0.3+R+i*R*2,c=woods[i%3];
+  [-D/2,D/2].forEach(z=>{const m=mesh(C,cyl(R,R,W+0.55,10),c,0,y+(i%2?R*0.0:0),z);m.rotation.z=Math.PI/2;[-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.CircleGeometry(R*0.85,10),endM);e.position.set(sd*(W/2+0.28),y,z);e.rotation.y=sd*Math.PI/2;C.add(e)})});
+  [-W/2,W/2].forEach(x=>{const m=mesh(C,cyl(R*0.96,R*0.96,D+0.55,10),woods[(i+1)%3],x,y,0);m.rotation.x=Math.PI/2})}
+ const top=0.3+nl*R*2,Hr=2.0,half=D/2+0.75,sl=Math.hypot(half,Hr),ang=Math.atan2(Hr,half);
+ [-1,1].forEach(sd=>{const r=box(C,W+1.3,0.26,sl,'#d8857a',0,top+Hr/2-0.13,sd*half/2,0.06);r.rotation.x=sd*ang;
+  const t=box(C,W+1.36,0.1,0.32,'#c46f64',0,top+Hr-0.12,sd*0.1,0.03);t.rotation.x=sd*ang});
+ const tri=new THREE.Shape();tri.moveTo(-D/2-0.1,0);tri.lineTo(D/2+0.1,0);tri.lineTo(0,Hr-0.12);tri.closePath();
+ [-1,1].forEach(sd=>{const gm=new THREE.Mesh(new THREE.ExtrudeGeometry(tri,{depth:0.2,bevelEnabled:false}),M('#c48f63'));gm.rotation.y=Math.PI/2;gm.position.set(sd*(W/2)-(sd>0?0.2:0),top,0);if(sd<0)gm.position.x+=0.0;shade(gm);C.add(gm)});
+ /* door, glowing windows, porch */
+ box(C,1.1,2.0,0.12,'#7a5238',-1.0,0.3,D/2+0.2,0.05);mesh(C,sph(0.07),'#ffd76e',-0.65,1.3,D/2+0.3);
+ const glow=B('#ffd98a');[[1.5,D/2+0.2,0],[W/2+0.2,0.4,Math.PI/2]].forEach(([x,z,ry])=>{const wg=grp(C,x,1.3,z,ry);box(wg,1.3,1.1,0.1,'#fffaf3',0,0,0,0.04);const gl=box(wg,1.05,0.85,0.1,glow,0,0.12,0.03,0.02);gl.userData.keep=true;
+  box(wg,0.06,0.85,0.14,'#fffaf3',0,0.12,0.05,0.01);box(wg,1.05,0.06,0.14,'#fffaf3',0,0.52,0.05,0.01);[-0.82,0.82].forEach(sx=>box(wg,0.35,1.1,0.08,'#b4e09f',sx,0,0.02,0.04))});
+ box(C,W+0.9,0.18,1.3,'#c99c76',0,0.3,D/2+1.05,0.04);box(C,1.4,0.12,0.5,'#c99c76',-1.0,0.12,D/2+1.85,0.03);
+ [-W/2-0.2,W/2+0.2].forEach(x=>box(C,0.18,2.4,0.18,'#a9785a',x,0.48,D/2+1.55,0.04));box(C,W+1.0,0.16,1.6,'#d8857a',0,2.85,D/2+0.95,0.05);
+ const lan=mesh(C,sph(0.16),B('#ffe08a'),0.4,2.45,D/2+1.5);lan.userData.keep=true;const cl=new THREE.PointLight(0xffb36b,0.55,8);cl.position.set(0.4,2.3,D/2+1.6);C.add(cl);
+ /* stone chimney */
+ const cx=W/2-1.1,cz=-0.7;box(C,1.0,top+Hr+0.6,1.0,'#b9b2c9',cx,0.3,cz,0.08);box(C,1.2,0.2,1.2,'#9e96b2',cx,top+Hr+0.9,cz,0.04);
+ for(let i=0;i<5;i++)box(C,1.04,0.06,1.04,'#a7a0ba',cx,0.9+i*1.05,cz,0.01);
+ CAB_CHIM=new THREE.Vector3(cx,0.25+top+Hr+1.2,-10.6+cz);
+ for(let i=0;i<16;i++){const sm=new THREE.Mesh(sph(0.32),new THREE.MeshBasicMaterial({color:'#f1edf6',transparent:true,opacity:0,depthWrite:false}));sm.visible=false;world.add(sm);cabinSmoke.push({m:sm,life:0,dx:0})}}
+let cabinT=0;
+function tickCabin(dt){cabinT-=dt;if(cabinT<=0){cabinT=reduce?1.2:0.42;const p=cabinSmoke.find(x=>x.life<=0);if(p){p.life=1;p.m.visible=true;p.m.position.copy(CAB_CHIM);p.dx=0.2+Math.random()*0.25;p.m.scale.setScalar(0.5)}}
+ for(const p of cabinSmoke){if(p.life<=0)continue;p.life-=dt*0.22;p.m.position.y+=dt*0.75;p.m.position.x+=dt*p.dx;p.m.position.z+=dt*p.dx*0.4;p.m.scale.setScalar(0.5+(1-p.life)*2.2);p.m.material.opacity=Math.min(1,p.life*1.4)*0.62*(p.life>0.92?(1-p.life)/0.08:1);if(p.life<=0)p.m.visible=false}}
 /* ---------- Checking account: woodpile and outdoor stove ---------- */
-const PILE={x:2.0,z:-6.0,cols:6,layers:10},logs=[];let pileShown=0,pileTarget=0,unit=100,pileTimer=0;
-{const g=grp(world,PILE.x,0.25,PILE.z);
- box(g,1.5,0.12,2.5,'#8a6a52',0,0,0,0.03);[-1.2,1.2].forEach(z=>{box(g,0.12,3.5,0.12,'#8a6a52',-0.55,0,z,0.03);box(g,0.12,3.5,0.12,'#8a6a52',0.55,0,z,0.03)});
- const logGeo=cyl(.16,.16,1.25,10),endGeo=new THREE.CircleGeometry(.14,10);
- for(let l=0;l<PILE.layers;l++)for(let c=0;c<PILE.cols;c++){const lg=new THREE.Group();lg.position.set(0,0.3+l*0.32,-0.9+c*0.36);
-  const m=new THREE.Mesh(logGeo,M(['#b07a52','#a56f48','#bb8659'][(l+c)%3]));m.rotation.z=Math.PI/2;shade(m,false);lg.add(m);
-  const e=new THREE.Mesh(endGeo,M('#f2d4a8'));e.position.x=0.63;e.rotation.y=Math.PI/2;lg.add(e);lg.visible=false;g.add(lg);logs.push({g:lg,base:lg.position.clone(),drop:0})}
- hitBox(g,1.6,3.6,2.6);reg(g,'pile',{kind:'pile'})}
+const PILE={x:-10.5,z:-11.0,cols:20,layers:5,depth:5,lw:0.3,lh:0.265,rd:1.02},logs=[];let pileShown=0,pileTarget=0,unit=10,pileTimer=0,barkIM,capIM;
+{const g=grp(world,PILE.x,0.25,PILE.z),wd=PILE.cols*PILE.lw;
+ const dp=PILE.depth*PILE.rd;box(g,wd+0.6,0.1,dp+0.3,'#b39a7c',0,0,0,0.03);
+
+
+ const lg=new THREE.CylinderGeometry(0.13,0.13,0.9,8);lg.rotateX(Math.PI/2);const cap=new THREE.CircleGeometry(0.115,8);cap.translate(0,0,0.452);
+ const N=PILE.cols*PILE.layers*PILE.depth;barkIM=new THREE.InstancedMesh(lg,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.85,flatShading:true}),N);capIM=new THREE.InstancedMesh(cap,M('#f2d4a8'),N);
+ for(const im of [barkIM,capIM]){im.frustumCulled=false;im.castShadow=true;g.add(im)}const tones=['#b07a52','#a56f48','#bb8659','#c49066'].map(c=>new THREE.Color(c));
+ /* fill from the back row forward; each row is 20 logs wide and 5 high = 100 logs ($2,000 at $20 a log), 5 rows */
+ for(let d=0;d<PILE.depth;d++)for(let l=0;l<PILE.layers;l++)for(let c=0;c<PILE.cols;c++){const base=new THREE.Vector3(-wd/2+PILE.lw/2+c*PILE.lw+(l%2?0.06:-0.06),0.26+l*PILE.lh,-dp/2+PILE.rd/2+d*PILE.rd);
+  const L={base,drop:0,vanish:0,g:{visible:false,position:base.clone(),sc:1,scale:{setScalar(v){L.g.sc=v}}}};barkIM.setColorAt(logs.length,tones[(l*7+c*3+d)%4]);logs.push(L)}
+ /* woodshed: walls on the back and left, one roof that tilts up toward the front so the stack stays in view */
+ {const xl=-wd/2-0.45,xr=wd/2+0.45,zb=-dp/2-0.3,zf=dp/2+0.15,yb=2.4,yf=3.7,post='#a9785a',board=['#c48f63','#b9835a','#cf9a6c'];
+  const yAt=z=>yb+(yf-yb)*(z-zb)/(zf-zb);
+  [[xl,zb],[xr,zb]].forEach(([x,z])=>box(g,0.2,yb,0.2,post,x,0,z,0.04));[[xl,zf],[xr,zf]].forEach(([x,z])=>box(g,0.2,yf,0.2,post,x,0,z,0.04));
+  for(let i=0;i<Math.round((xr-xl)/0.42);i++){const x=xl+0.21+i*0.42;box(g,0.4,yb-0.05,0.08,board[i%3],x,0,zb,0.02)}
+  for(let i=0;i<Math.round((zf-zb)/0.42);i++){const z=zb+0.21+i*0.42;box(g,0.08,yAt(z)-0.1,0.4,board[i%3],xl,0,z,0.02)}
+  box(g,xr-xl+0.3,0.18,0.18,'#b98a62',0,yf-0.1,zf,0.03);box(g,xr-xl+0.3,0.18,0.18,'#b98a62',0,yb-0.1,zb,0.03);
+  const ang=Math.atan2(yf-yb,zf-zb),len=Math.hypot(yf-yb,zf-zb)+0.9,sh=['#d8857a','#cf7a70','#e09488'],K=5;
+  for(let k=0;k<K;k++){const zc=zb-0.45+(zf-zb+0.9)*(k+0.5)/K,rf=box(g,xr-xl+0.8,0.1,len/K+0.1,sh[k%3],0,0,0,0.03);rf.rotation.x=-ang;rf.position.set(0,yb+(yf-yb)*(zc-zb)/(zf-zb)+0.1+k*0.01,zc)}}
+ hitBox(g,wd+0.6,PILE.layers*PILE.lh+0.6,dp+0.3);reg(g,'pile',{kind:'pile'})}
+const PM=new THREE.Matrix4(),PQ=new THREE.Quaternion(),PS=new THREE.Vector3();
+function writePile(){for(let i=0;i<logs.length;i++){const L=logs[i],v=L.g.visible?Math.max(0.001,L.g.sc):0.0001;PS.set(v,v,v);PM.compose(L.g.position,PQ,PS);barkIM.setMatrixAt(i,PM);capIM.setMatrixAt(i,PM)}
+ barkIM.instanceMatrix.needsUpdate=true;capIM.instanceMatrix.needsUpdate=true}
 let fireLight,fireGlow,fireHeat=0;const smoke=[];
-{const g=grp(world,1.9,0.25,-2.5);[[-0.4,-0.4],[0.4,-0.4],[-0.4,0.4],[0.4,0.4]].forEach(([x,z])=>mesh(g,cyl(.06,.05,.45,8),'#3d3a52',x,0.22,z));
+{const g=grp(world,-5.95,0.25,-8.5);[[-0.4,-0.4],[0.4,-0.4],[-0.4,0.4],[0.4,0.4]].forEach(([x,z])=>mesh(g,cyl(.06,.05,.45,8),'#3d3a52',x,0.22,z));
  mesh(g,cyl(.72,.72,1.3,24),'#4a4560',0,1.1,0,{roughness:.6});mesh(g,cyl(.8,.8,.1,24),'#3d3a52',0,1.8,0);mesh(g,cyl(.8,.8,.1,24),'#3d3a52',0,0.45,0);
  const door=grp(g,0.55,1.05,0.55,Math.PI/4);box(door,0.66,0.56,0.08,'#3d3a52',0,-0.28,0,0.04);
  fireGlow=new THREE.Mesh(new THREE.PlaneGeometry(0.46,0.34),new THREE.MeshBasicMaterial({color:'#ffb347'}));fireGlow.position.set(0,0,0.05);fireGlow.userData.keep=true;door.add(fireGlow);
- mesh(g,cyl(.16,.16,2.6,12),'#5a5470',-0.2,3.1,-0.2);mesh(g,cyl(.3,.3,.08,12),'#3d3a52',-0.2,4.45,-0.2);
+ /* stovepipe: up, an elbow, then across into the cabin wall */
+ const pipeX=-5.95,wallX=-3.45,py=3.0;mesh(g,cyl(.15,.15,py-1.8,12),'#5a5470',0,1.8+(py-1.8)/2,0);mesh(g,sph(0.19),'#5a5470',0,py,0);
+ const run=wallX-pipeX,hp=mesh(g,cyl(.15,.15,run,12),'#5a5470',run/2,py,0);hp.rotation.z=Math.PI/2;mesh(g,cyl(.24,.24,.08,12),'#3d3a52',run-0.02,py,0).rotation.z=Math.PI/2;
  fireLight=new THREE.PointLight(0xff9a4a,0.4,7);fireLight.position.set(1.0,1.2,1.0);g.add(fireLight);
  reg(g,'stove2',{kind:'pile'});
  for(let i=0;i<10;i++){const sm=new THREE.Mesh(sph(0.22),new THREE.MeshBasicMaterial({color:'#ebe6f2',transparent:true,opacity:0,depthWrite:false}));sm.visible=false;world.add(sm);smoke.push({m:sm,life:0})}}
-const STOVE_MOUTH=new THREE.Vector3(2.4,1.3,-2.0),CHIMNEY=new THREE.Vector3(1.7,4.7,-2.7),BLOCK=new THREE.Vector3(3.62,0.95,-3.55);
+const STOVE_MOUTH=new THREE.Vector3(-5.45,1.3,-8.0),CHIMNEY=CAB_CHIM.clone(),BLOCK=new THREE.Vector3(-11.6,0.95,-6.6);
 let stumpAxe;
-{const g=grp(world,3.62,0.25,-3.55);mesh(g,cyl(.42,.48,.6,16),'#9a6b47',0,0.3,0);mesh(g,cyl(.4,.4,.02,16),'#f2d4a8',0,0.61,0);mesh(g,new THREE.TorusGeometry(.22,.015,6,20),'#d9a676',0,0.625,0).rotation.x=Math.PI/2;
- stumpAxe=grp(g,0.05,0.62,0.05,0.5);const hh=mesh(stumpAxe,cyl(.035,.04,.9,8),'#c99c76',0,0.42,0);hh.rotation.z=0.35;box(stumpAxe,0.22,0.24,0.06,'#9aa3b5',-0.02,-0.06,0,0.02);
+{const g=grp(world,-11.6,0.25,-6.6);mesh(g,cyl(.42,.48,.6,16),'#9a6b47',0,0.3,0);mesh(g,cyl(.4,.4,.02,16),'#f2d4a8',0,0.61,0);mesh(g,new THREE.TorusGeometry(.22,.015,6,20),'#d9a676',0,0.625,0).rotation.x=Math.PI/2;
+ stumpAxe=grp(g,0.05,0.62,0.05,0.5);stumpAxe.visible=false;const hh=mesh(stumpAxe,cyl(.035,.04,.9,8),'#c99c76',0,0.42,0);hh.rotation.z=0.35;box(stumpAxe,0.22,0.24,0.06,'#9aa3b5',-0.02,-0.06,0,0.02);
  [[0.55,0.25,0.5],[-0.5,0.4,1.9],[0.3,-0.55,2.6]].forEach(([x,z,r])=>{const c=box(g,0.38,0.14,0.16,'#c99766',x,0,z,0.03);c.rotation.y=r})}
 const fliers=[];for(let i=0;i<14;i++){const fm=new THREE.Mesh(cyl(.16,.16,1.25,10),M('#b07a52'));fm.rotation.z=Math.PI/2;fm.visible=false;fm.castShadow=true;world.add(fm);fliers.push({m:fm,t:1,a:new THREE.Vector3(),b:new THREE.Vector3(),dur:.7,onEnd:null})}
 function fly(a,b,dur,onEnd,sc=1){const f=fliers.find(x=>x.t>=1);if(!f){onEnd&&onEnd();return}f.m.scale.setScalar(sc);f.a.copy(a);f.b.copy(b);f.t=0;f.dur=dur;f.onEnd=onEnd;f.m.visible=true;f.m.position.copy(a)}
 function tickFliers(dt){for(const f of fliers){if(f.t>=1)continue;f.t=Math.min(1,f.t+dt/f.dur);f.m.position.lerpVectors(f.a,f.b,f.t);f.m.position.y+=Math.sin(f.t*Math.PI)*2.2;f.m.rotation.x+=dt*9;if(f.t>=1){f.m.visible=false;const cb=f.onEnd;f.onEnd=null;cb&&cb()}}}
-function tickPile(dt){pileTimer-=dt;if(pileTimer<=0){if(pileShown<pileTarget){const l=logs[pileShown++];l.vanish=0;l.g.scale.setScalar(1);l.g.visible=true;l.drop=1;pileTimer=anim?0.07:0.012}
-  else if(pileShown>pileTarget&&!(anim&&anim.tq.length)){const l=logs[--pileShown];if(anim)l.vanish=1;else l.g.visible=false;pileTimer=anim?0.05:0.012}}
- for(const l of logs){if(l.drop>0){l.drop=Math.max(0,l.drop-dt*2.6);l.g.position.y=l.base.y+l.drop*l.drop*5}
-  if(l.vanish>0){l.vanish=Math.max(0,l.vanish-dt*3.5);l.g.scale.setScalar(Math.max(0.001,l.vanish));if(l.vanish<=0){l.g.visible=false;l.g.scale.setScalar(1)}}}}
+function tickPile(dt){pileTimer-=dt;let guard=0;while(pileTimer<=0&&guard++<40){const gap=Math.abs(pileTarget-pileShown);if(pileShown<pileTarget){const l=logs[pileShown++];l.vanish=0;l.g.scale.setScalar(1);l.g.visible=true;l.drop=1;pileTimer+=anim?(gap>30?0.012:0.05):0.003}
+  else if(pileShown>pileTarget&&!(anim&&anim.tq.length)){const l=logs[--pileShown];if(anim)l.vanish=1;else l.g.visible=false;pileTimer+=anim?(gap>30?0.01:0.04):0.003}else{pileTimer=0;break}}
+ for(const l of logs){if(l.drop>0){l.drop=Math.max(0,l.drop-dt*2.6);l.g.position.y=l.base.y+l.drop*l.drop*3}
+  if(l.vanish>0){l.vanish=Math.max(0,l.vanish-dt*3.5);l.g.scale.setScalar(Math.max(0.001,l.vanish));if(l.vanish<=0){l.g.visible=false;l.g.scale.setScalar(1)}}}writePile()}
 function tickFire(dt,t){fireHeat=Math.max(0,fireHeat-dt*0.45);Sound.crackle(fireHeat);const f=0.5+0.5*Math.sin(t*13)*Math.sin(t*7.3);fireLight.intensity=0.3+fireHeat*1.5+f*0.15;fireGlow.material.color.setRGB(1,0.5+0.3*fireHeat+0.1*f,0.15+0.25*fireHeat);
  if(fireHeat>0.12&&!reduce&&Math.random()<dt*7*fireHeat){const p=smoke.find(x=>x.life<=0);if(p){p.life=1;p.m.visible=true;p.m.position.copy(CHIMNEY);p.m.scale.setScalar(0.6)}}
  for(const p of smoke){if(p.life<=0)continue;p.life-=dt*0.45;p.m.position.y+=dt*1.2;p.m.position.x+=dt*0.3;p.m.scale.setScalar(0.6+(1-p.life)*1.5);p.m.material.opacity=Math.max(0,p.life)*0.75;if(p.life<=0)p.m.visible=false}}
@@ -608,7 +578,7 @@ function plantDraw(x,kind,cx,cy){const E=(ex,ey,rx,ry,rot,fill,stroke)=>{x.begin
     x.save();x.translate(bx,by);x.rotate(r);x.fillStyle=j%3===0?'#c7b2f2':'#9f86e3';x.beginPath();x.moveTo(-3,-6);x.lineTo(3,-6);x.lineTo(7,8);x.quadraticCurveTo(0,11,-7,8);x.closePath();x.fill();
     x.fillStyle='#f3ecff';x.beginPath();x.ellipse(0,8,4,2,0,0,7);x.fill();x.restore()}});
   E(cx-14,cy+42,14,5,-0.4,'#7cc47f');E(cx+14,cy+40,14,5,0.4,'#7cc47f');E(cx+4,cy+30,12,4,0.2,'#7cc47f')}}
-function packetDraw(i,m){const gl=S.goals[i],lk=rows[i].look,x=lk.tex.c.getContext('2d');x.clearRect(0,0,256,344);
+function packetDraw(i,m){const r=rows[i];if(r&&r.f)return signDraw(r.f);return;const gl=S.goals[i],lk=rows[i].look,x=lk.tex.c.getContext('2d');x.clearRect(0,0,256,344);
  x.fillStyle='#fffaf3';rrect(x,0,0,256,344,20);x.fill();x.fillStyle=lk.color;rrect(x,10,10,236,324,16);x.fill();
  x.fillStyle='#fffaf3';x.beginPath();x.arc(128,94,68,0,7);x.fill();x.save();x.beginPath();x.arc(128,94,68,0,7);x.clip();plantDraw(x,lk.plant,128,92);x.restore();
  x.fillStyle=lk.ink;x.textAlign='center';x.textBaseline='alphabetic';x.font='600 17px Fredoka, sans-serif';x.globalAlpha=.75;x.fillText(`${PLANT_NAME[lk.plant]||''} seeds`.toUpperCase().split('').join(String.fromCharCode(8202)),128,187);x.globalAlpha=1;
@@ -616,64 +586,41 @@ function packetDraw(i,m){const gl=S.goals[i],lk=rows[i].look,x=lk.tex.c.getConte
  x.font='600 23px Fredoka, sans-serif';x.fillText(`${fmt(gl.a[m])} in ${MONTHS[m]}`,128,252);
  const bal=balance(gl,m),p=gl.goal>0?Math.min(1,bal/gl.goal):0;x.fillStyle='#ffffffa8';rrect(x,34,270,188,18,9);x.fill();x.fillStyle=lk.ink;rrect(x,34,270,Math.max(18,188*p),18,9);x.fill();
  x.font='500 18px Fredoka, sans-serif';x.fillText(`${fmt(bal)} of ${fmt(gl.goal)}`,128,318);lk.tex.t.needsUpdate=true}
-const slots=[],SLOTZ=s=>-10+s*1.85,gardenG=new THREE.Group();world.add(gardenG);let rows=[];
+const slots=[],SLOTZ=s=>-10+s*1.85,gardenG=new THREE.Group();world.add(gardenG);let rows=[],SSTEP=10,FSP=0.56;
 const PLANTS=['cabbage','sunflower','penstemon','tulip'],GCOL=[['#a6cff2','#1d456c'],['#b4e09f','#2d5a24'],['#f7b3c8','#7b2346'],['#ffd978','#6e4210'],['#d8c6f4','#4b3a7a'],['#f6c4a0','#7a3d16']];
 const rowX=(i,n)=>n<=4?5.8+3.1*i:5.4+2.1*i;
-function buildGarden(){const shared=new Set(Object.values(matCache)),sharedG=new Set(Object.values(gc));
- gardenG.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&!shared.has(m)){if(m.map)m.map.dispose();m.dispose()}});if(o.geometry&&!sharedG.has(o.geometry))o.geometry.dispose()});
- while(gardenG.children.length)gardenG.remove(gardenG.children[0]);
- for(let i=hot.length-1;i>=0;i--)if(hot[i].kind==='goal'||hot[i].kind==='hoe'){delete byId[hot[i].id];hot.splice(i,1)}
- for(let i=targets.length-1;i>=0;i--){const h=targets[i].userData.hot;if(h&&(h.kind==='goal'||h.kind==='hoe'))targets.splice(i,1)}
- slots.length=0;rows=[];const n=S.goals.length,w=n<=4?2.0:1.5,pw=n<=4?2.0:1.75;
- S.goals.forEach((gl,i)=>{const x=rowX(i,n),lk={icon:'',plant:PLANTS[i%4],color:GCOL[i%6][0],ink:GCOL[i%6][1]};
-  box(gardenG,w,0.22,19,'#a8775c',x,0.25,-1.5,0.12);
-  for(let k=0;k<SLOTS;k++){const z=SLOTZ(k);const mo=mesh(gardenG,sph(0.32),'#93644a',x,0.47,z);mo.scale.set(1,.32,1);
-   const pl=makePlant(lk.plant);pl.position.set(x,0.5,z);pl.scale.setScalar(0.001);gardenG.add(pl);slots.push({g:pl,row:i,s:k,cur:0,target:0,delay:0,phase:rnd()*6})}
-  mesh(gardenG,cyl(.07,.07,2.4,8),'#c99c76',x,1.45,10.24);
-  const pk=grp(gardenG,x,2.5,10.3);pk.rotation.x=-0.12;lk.tex=canvasTex(256,344,()=>{});const side=M('#fffaf3');
-  const pm=new THREE.Mesh(new THREE.BoxGeometry(pw,pw*1.35,0.06),[side,side,side,side,new THREE.MeshStandardMaterial({map:lk.tex.t,roughness:.9}),side]);pm.position.y=0.75;shade(pm);pk.add(pm);pm.userData.keep=true;
-  const h=reg(pk,'goal'+i,{kind:'goal'});h.gi=i;byId[h.id]=h;rows.push({x,lane:x-(n<=4?1.55:1.05),look:lk})});
- if(n<6){/* a hoe stuck in the open grass by the beds: tap it to start a new row */
-  const hx=1.4,hz=8.6;const hg=grp(gardenG,hx,0.25,hz);const tilt=grp(hg,0,0,0);tilt.rotation.z=0.22;tilt.rotation.x=-0.12;
-  mesh(tilt,cyl(.045,.05,2.6,8),'#c99c76',0,1.3,0);mesh(tilt,cyl(.06,.06,.1,8),'#8a6a52',0,0.3,0);box(tilt,0.12,0.42,0.5,'#9aa3b5',0,0,0.18,0.03);box(tilt,0.06,0.05,0.36,'#eef2f8',0.04,0,0.2,0.01);
-  mesh(hg,sph(0.3),'#93644a',0,0.02,0.1).scale.set(1.2,0.25,1.2);hitBox(hg,0.9,2.8,0.9);
-  const h=reg(hg,'hoe',{kind:'hoe'});byId.hoe=h;
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:coin.idea.t,depthTest:false,transparent:true}));sp.renderOrder=10;sp.scale.set(0.9,0.9,1);sp.position.set(hx+0.35,3.4,hz);sp.userData.hot=h;sp.userData.y=3.4;gardenG.add(sp);h.badge=sp;targets.push(sp)}
- gardenTargets();snapGarden();S.goals.forEach((g,i)=>packetDraw(i,month));applyLayout()}
+function buildGarden(){fieldSig='';buildFields();applyLayout()}
+/* how big a savings bed is: the monthly target (or the biggest deposit) */
+function goalScale(g){return Math.max(g.target||0,...(g.a||[0]),10)}
 function addGoalRow(){if(S.goals.length>=6)return false;S.goals.push({name:'New goal',goal:1000,start:0,target:50,a:[0,0,0],account:''});buildGarden();save(true);applyMonth(false);return true}
 function hoeAddRow(){if(anim)stopAnim();if(!addGoalRow())return;selected=null;flyTo(null);budgetTab='edit';open({t:'budget'});
  const ins=sheet.querySelectorAll('[data-ed=gname]'),last=ins[ins.length-1];if(last){last.scrollIntoView({block:'center'});last.focus({preventScroll:true});last.select()}}
-/* ---------- Water tower: the emergency fund ---------- */
-let gauge,tankLevel=0,tankPlaque;
-{const T=grp(world,2.5,0.25,-10.6);const wood='#d9a676',dark='#b88456';const L=6.4;
- [[-1.5,-1.5],[1.5,-1.5],[-1.5,1.5],[1.5,1.5]].forEach(([x,z])=>box(T,0.38,L,0.38,dark,x,0,z,0.06));
- for(const lv of [0.4,3.4]){const hgt=2.9,len=Math.hypot(3,hgt),ang=Math.atan2(hgt,3);
-  [-1.5,1.5].forEach(x=>{[1,-1].forEach(sg=>{const b=box(T,0.14,0.14,len,'#c9946a',x,lv+hgt/2-0.07,0,0.03);b.rotation.x=sg*ang})});
-  [-1.5,1.5].forEach(z=>{[1,-1].forEach(sg=>{const b=box(T,len,0.14,0.14,'#c9946a',0,lv+hgt/2-0.07,z,0.03);b.rotation.z=sg*ang})})}
- box(T,4.4,0.3,4.4,dark,0,L,0,0.08);
- for(let i=0;i<14;i++){const a=i/14*Math.PI*2;box(T,0.08,0.7,0.08,'#c9946a',Math.cos(a)*2.05,L+0.3,Math.sin(a)*2.05,0.02)}
- mesh(T,new THREE.TorusGeometry(2.05,0.05,6,40),'#c9946a',0,L+1.0,0).rotation.x=Math.PI/2;
- mesh(T,cyl(1.9,1.95,3.8,28),wood,0,L+0.3+1.9,0);
- for(let i=0;i<28;i++){const a=i/28*Math.PI*2;box(T,0.04,3.8,0.04,dark,Math.cos(a)*1.93,L+0.3,Math.sin(a)*1.93,0.01).castShadow=false}
- [0.5,1.9,3.3].forEach(y=>{const r=mesh(T,new THREE.TorusGeometry(1.96,0.07,8,40),'#6f6688',0,L+0.3+y,0,{metalness:.4,roughness:.5});r.rotation.x=Math.PI/2});
- mesh(T,new THREE.ConeGeometry(2.25,1.5,28),'#d8857a',0,L+4.85,0);mesh(T,sph(0.18),'#f6e7da',0,L+5.7,0);
- {const ld=grp(T,1.85,0,-1.85,-Math.PI/4);for(let i=0;i<9;i++)box(ld,0.6,0.07,0.07,'#e9d6c5',0,0.6+i*0.68,0,0.02);[-0.3,0.3].forEach(x=>box(ld,0.07,L,0.07,'#e9d6c5',x,0,0,0.02))}
- mesh(T,cyl(.12,.12,L-0.6,10),'#8fa3c0',-0.9,(L-0.6)/2+0.6,0.9,{metalness:.3,roughness:.5});const sp=mesh(T,cyl(.12,.12,.6,10),'#8fa3c0',-0.6,0.6,1.2,{metalness:.3,roughness:.5});sp.rotation.x=Math.PI/2.6;
- mesh(T,cyl(.35,.3,.45,16),'#a6cff2',-0.5,0.23,1.6);
- const gg=grp(T,Math.cos(Math.PI/4)*1.98,L+0.3+1.9,Math.sin(Math.PI/4)*1.98,Math.PI/4);
- box(gg,0.72,3.1,0.12,'#ffffff',0,-1.55,0,0.1);box(gg,0.5,2.8,0.06,'#eaf6ff',0,-1.4,0.05,0.04);
- const fill=new THREE.Mesh(new THREE.BoxGeometry(0.5,1,0.07),B('#4f9fe0'));fill.position.set(0,-1.4,0.08);fill.userData.keep=true;gg.add(fill);gauge=fill;
- for(let i=1;i<4;i++)box(gg,0.18,0.03,0.03,'#6f6688',0.16,-1.4+i*0.7,0.12,0.01);
- tankPlaque=canvasTex(512,150,()=>{});
- const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.0,0.88),new THREE.MeshStandardMaterial({map:tankPlaque.t,roughness:.9}));
- pl.position.set(1.98,L-0.66,1.98);pl.rotation.y=Math.PI/4;pl.userData.keep=true;shade(pl,false);T.add(pl);reg(T,'tank',{kind:'tank'})}
+/* ---------- The emergency fund: a tree that leafs out as it fills ---------- */
+let leafIM,tankLevel=0,tankPlaque;const LEAVES=[];
+{const T=grp(world,11.5,0.25,-10.4),bark='#9a6b47';
+ mesh(T,cyl(.34,.55,3.8,10),bark,0,1.9,0);[0,1.6,3.2,4.6].forEach(a=>{const r=mesh(T,cyl(.08,.22,1.1,6),bark,Math.cos(a)*0.45,0.25,Math.sin(a)*0.45);r.rotation.z=Math.cos(a)*1.1;r.rotation.x=-Math.sin(a)*1.1});
+ const lobes=[[0,5.5,0,1.9],[-1.4,4.8,0.3,1.45],[1.4,4.9,-0.3,1.5],[0.3,4.7,1.4,1.35],[-0.3,6.4,-0.3,1.35],[0.2,4.6,-1.4,1.35],[1.0,6.0,0.9,1.1],[-1.0,5.9,-1.0,1.1]];
+ lobes.slice(1).forEach(([x,y,z])=>{const d=Math.hypot(x,y-3.4,z),br=mesh(T,cyl(.07,.17,d,6),bark,x/2,3.4+(y-3.4)/2,z/2);br.lookAt(new THREE.Vector3(x,y,z).add(T.position));br.rotateX(Math.PI/2)});
+ const N=170,geo=new THREE.IcosahedronGeometry(0.46,0);leafIM=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8,flatShading:true}),N);leafIM.frustumCulled=false;leafIM.castShadow=true;
+ const greens=['#8fcc82','#7dbb73','#a6d98f','#6fae6a','#b4e09f','#98d07f'].map(c=>new THREE.Color(c));
+ for(let i=0;i<N;i++){const l=lobes[i%lobes.length],u=rnd()*2-1,th=rnd()*Math.PI*2,rr=l[3]*(0.55+0.45*Math.cbrt(rnd())),sq=Math.sqrt(1-u*u);
+  LEAVES.push({p:new THREE.Vector3(l[0]+rr*sq*Math.cos(th),l[1]+rr*u*0.85,l[2]+rr*sq*Math.sin(th)),s:0.75+rnd()*0.55,ry:rnd()*6,cur:0,k:rnd(),ph:rnd()*6});leafIM.setColorAt(i,greens[i%greens.length])}
+ LEAVES.sort((x,y)=>x.k-y.k);T.add(leafIM);
+ /* a little sign on a post in front */
+ const sg=grp(T,2.2,0,2.2,Math.PI/4);mesh(sg,cyl(.07,.07,1.5,6),'#a9785a',-0.9,0.75,0);mesh(sg,cyl(.07,.07,1.5,6),'#a9785a',0.9,0.75,0);
+ tankPlaque=canvasTex(512,150,()=>{});const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.7),new THREE.MeshStandardMaterial({map:tankPlaque.t,roughness:.9}));pl.position.set(0,1.25,0.08);pl.userData.keep=true;shade(pl,false);sg.add(pl);
+ box(sg,2.5,0.8,0.08,'#7d5a3c',0,0.85,0,0.03);
+ hitBox(T,4.4,7.4,4.4);reg(T,'tank',{kind:'tank'})}
+const LM=new THREE.Matrix4(),LQ=new THREE.Quaternion(),LS=new THREE.Vector3(),LE=new THREE.Euler();
+function tickLeaves(dt,t){/* leaves come in slowly at first and fill out near the goal: half the fund shows about a third of the canopy */const n=Math.round(Math.pow(tankLevel,1.6)*LEAVES.length);for(let i=0;i<LEAVES.length;i++){const L=LEAVES[i],tg=i<n?1:0;L.cur+=(tg-L.cur)*(1-Math.exp(-dt*(tg?3:5)));
+  const v=Math.max(0.0001,L.cur*L.s);LS.set(v,v,v);LE.set(reduce?0:Math.sin(t*1.3+L.ph)*0.08,L.ry,0);LQ.setFromEuler(LE);LM.compose(L.p,LQ,LS);leafIM.setMatrixAt(i,LM)}leafIM.instanceMatrix.needsUpdate=true}
 function plaqueDraw(m){const x=tankPlaque.c.getContext('2d'),t=S.tank;x.clearRect(0,0,512,150);x.fillStyle='#7d5a3c';rrect(x,0,0,512,150,18);x.fill();x.fillStyle='#fffaf3';rrect(x,8,8,496,134,13);x.fill();
  x.fillStyle='#3b3350';x.textAlign='center';let fs=50;do{x.font=`700 ${fs}px Fredoka, sans-serif`;fs-=2}while(x.measureText(t.name).width>470&&fs>20);x.fillText(t.name,256,66);x.fillStyle='#2f6fae';x.font='600 36px Fredoka, sans-serif';
  x.fillText(`${fmt(balance(t,m))} of ${fmt(t.goal)}`,256,118);tankPlaque.t.needsUpdate=true}
 
 /* ---------- Gardener ---------- */
-const gardener={g:grp(world,3.4,0.25,5.2),path:[],state:'idle',timer:0,row:-1,face:0,toss:0,chopN:0,chopT:0,hit:false};
-{const g=gardener.g,skin='#f2c9a8',jeans='#5b7fb5',beard='#7a4a2a';
+const V=(x,z)=>new THREE.Vector3(x,0,z),V0=V;const JACK_SPOT=V0(-12.3,-5.9);const jack={g:grp(world,-12.3,0.25,-5.9),state:'chop',chopN:5,chopT:0,hit:false,rest:0,face:0};
+{const g=jack.g,skin='#f2c9a8',jeans='#5b7fb5',beard='#7a4a2a';
  const plaid=canvasTex(64,64,x=>{x.fillStyle='#c8414b';x.fillRect(0,0,64,64);x.fillStyle='rgba(45,22,38,.55)';x.fillRect(0,22,64,12);x.fillRect(22,0,12,64);x.fillStyle='rgba(45,22,38,.3)';x.fillRect(0,52,64,4);x.fillRect(52,0,4,64);x.fillStyle='rgba(255,232,214,.4)';x.fillRect(0,42,64,2);x.fillRect(42,0,2,64)});
  plaid.t.wrapS=plaid.t.wrapT=THREE.RepeatWrapping;plaid.t.repeat.set(2.4,2.4);const fl=new THREE.MeshStandardMaterial({map:plaid.t,roughness:.9});
  const legL=grp(g,-0.14,0.75,0),legR=grp(g,0.14,0.75,0);[legL,legR].forEach(l=>{mesh(l,cyl(.11,.1,.7,10),jeans,0,-0.35,0);box(l,0.25,0.2,0.38,'#5a3d2b',0,-0.82,0.05,0.07)});
@@ -687,16 +634,68 @@ const gardener={g:grp(world,3.4,0.25,5.2),path:[],state:'idle',timer:0,row:-1,fa
  const can=grp(armR,0,-0.62,0.12);mesh(can,cyl(.16,.18,.34,14),'#a6cff2',0,-0.05,0.08);const spout=mesh(can,cyl(.025,.04,.4,8),'#a6cff2',0,0.02,0.36);spout.rotation.x=1.1;
  const tip=new THREE.Object3D();tip.position.set(0,0.12,0.55);can.add(tip);
  const axe=grp(armR,0,-0.6,0.04);const hd=mesh(axe,cyl(.035,.04,.9,8),'#c99c76',0,0,0.36);hd.rotation.x=Math.PI/2;box(axe,0.06,0.28,0.22,'#9aa3b5',0,-0.08,0.76,0.02);box(axe,0.065,0.08,0.05,'#eef2f8',0,-0.17,0.83,0.01);axe.visible=false;
- Object.assign(gardener,{legL,legR,armL,armR,can,tip,axe});g.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+ can.visible=false;axe.visible=true;axe.rotation.order='ZXY';axe.rotation.set(1.0,0,0.6);armR.rotation.z=-0.6;armL.rotation.z=0.6;g.rotation.order='YXZ';
+ Object.assign(jack,{legL,legR,armL,armR,axe});g.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+/* split wood: a little heap beside the chopping block, a log standing on the block, and the halves that hop over */
+const SPLIT={slots:[],chips:[],n:0};
+{const wood=['#b07a52','#a56f48','#bb8659','#c49066'],endM=M('#f2d4a8'),geo=new THREE.BoxGeometry(0.17,0.11,0.48),px=BLOCK.x+1.0,pz=BLOCK.z-0.6;
+ const layers=[6,5,3,2];let k=0;layers.forEach((n,l)=>{for(let i=0;i<n;i++){const m=new THREE.Mesh(geo,[M(wood[k%4]),M(wood[(k+1)%4]),M(wood[(k+2)%4]),M(wood[k%4]),endM,endM]);
+  m.position.set(px+(i-(n-1)/2)*0.19+(l%2?0.05:0),0.25+0.055+l*0.11,pz+(rnd()-0.5)*0.08);m.rotation.y=(rnd()-0.5)*0.25;m.castShadow=true;m.visible=k<7;world.add(m);SPLIT.slots.push(m);k++}});SPLIT.n=7;
+ for(let i=0;i<4;i++){const m=new THREE.Mesh(geo,[M(wood[i]),M(wood[i]),M(wood[(i+1)%4]),M(wood[i]),endM,endM]);m.visible=false;m.castShadow=true;world.add(m);SPLIT.chips.push({m,t:1,a:new THREE.Vector3(),b:new THREE.Vector3(),slot:null,spin:0})}
+ const up=grp(world,BLOCK.x,0.25+0.62,BLOCK.z);mesh(up,cyl(.15,.15,.44,10),'#a56f48',0,0.22,0);mesh(up,cyl(.135,.135,.02,10),'#f2d4a8',0,0.445,0);SPLIT.up=up}
+function splitLog(){SPLIT.up.visible=false;for(let h=0;h<2;h++){const c=SPLIT.chips.find(x=>x.t>=1);if(!c)return;
+  const slot=SPLIT.n<SPLIT.slots.length?SPLIT.slots[SPLIT.n++]:SPLIT.slots[Math.floor(rnd()*SPLIT.slots.length)];
+  c.slot=slot;c.t=0;c.a.set(BLOCK.x+(h?0.1:-0.1),0.25+0.85,BLOCK.z);c.b.copy(slot.position);c.spin=(h?1:-1)*(6+rnd()*4);c.m.visible=true;c.m.position.copy(c.a);c.m.rotation.set(0,slot.rotation.y,0)}}
+function tickSplit(dt){for(const c of SPLIT.chips){if(c.t>=1)continue;c.t=Math.min(1,c.t+dt/0.5);c.m.position.lerpVectors(c.a,c.b,c.t);c.m.position.y+=Math.sin(c.t*Math.PI)*0.7;c.m.rotation.z=c.spin*c.t*(1-c.t)*1.2;
+  if(c.t>=1){c.m.visible=false;c.slot.visible=true}}}
+/* the gardener: she tends every bed */
+const gardener={g:grp(world,0,0.25,8.8),path:[],state:'idle',timer:0,row:-1,face:0,toss:0};
+{const g=gardener.g,skin='#f2c9a8',hair='#8a4f2c',denim='#7d9ad0',shirt='#f7b3c8',dress=shirt;
+ const legL=grp(g,-0.13,0.78,0),legR=grp(g,0.13,0.78,0);[legL,legR].forEach(l=>{mesh(l,cyl(.11,.1,.68,10),denim,0,-0.34,0);mesh(l,cyl(.115,.115,.08,10),'#9fb6e0',0,-0.62,0);box(l,0.24,0.18,0.36,'#7a9c5c',0,-0.8,0.05,0.07)});
+ box(g,0.56,0.32,0.38,denim,0,0.66,0,0.12);box(g,0.58,0.62,0.4,shirt,0,0.94,0,0.15);
+ box(g,0.42,0.44,0.06,denim,0,0.9,0.2,0.05);box(g,0.18,0.12,0.03,'#9fb6e0',0,0.98,0.24,0.02);
+ [-0.15,0.15].forEach(x=>{box(g,0.08,0.5,0.05,denim,x,1.04,0.19,0.02);box(g,0.08,0.5,0.05,denim,x,1.04,-0.21,0.02);mesh(g,sph(0.035),'#e0b04a',x,1.13,0.23)});
+ mesh(g,sph(0.26),skin,0,1.9,0);[-0.09,0.09].forEach(x=>mesh(g,sph(0.032),'#3d3a52',x,1.92,0.23));[-0.15,0.15].forEach(x=>{const c=mesh(g,sph(0.045),'#f4a7a7',x,1.83,0.2);c.scale.set(1,0.6,0.5)});
+ const hb=mesh(g,sph(0.285),hair,0,1.93,-0.05);hb.scale.set(1.04,1.0,1.0);const fr=mesh(g,sph(0.2),hair,0,2.04,0.12);fr.scale.set(1.3,0.45,0.7);
+ const br=grp(g,0,1.72,-0.22);mesh(br,sph(0.13),hair,0,0,0);const br2=mesh(br,sph(0.1),hair,0,-0.2,-0.04);br2.scale.set(1,1.3,1);mesh(br,sph(0.05),'#f59ab5',0,0.1,0.02);
+ mesh(g,cyl(.5,.5,.035,22),'#f2d48a',0,2.08,0);mesh(g,new THREE.SphereGeometry(0.25,18,8,0,Math.PI*2,0,Math.PI/2),'#f2d48a',0,2.08,0);mesh(g,cyl(.255,.255,.07,18),'#f59ab5',0,2.12,0);
+ const armL=grp(g,-0.33,1.55,0),armR=grp(g,0.33,1.55,0);[armL,armR].forEach(a=>{mesh(a,cyl(.08,.07,.5,8),dress,0,-0.22,0);mesh(a,sph(0.075),skin,0,-0.52,0)});
+ const can=grp(armR,0,-0.56,0.12);mesh(can,cyl(.15,.17,.32,14),'#a6cff2',0,-0.05,0.08);const spout=mesh(can,cyl(.025,.04,.38,8),'#a6cff2',0,0.02,0.34);spout.rotation.x=1.1;
+ const tip=new THREE.Object3D();tip.position.set(0,0.12,0.52);can.add(tip);
+ Object.assign(gardener,{legL,legR,armL,armR,can,tip});g.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+/* the kid: wheels barrows of wood from the shed to the stove */
+const KID_LOAD=V0(-8.8,-6.6),KID_DUMP=V0(-4.7,-7.2);
+/* right up to the front of the stack, wherever it is now */
+function kidLoadSpot(){const n=Math.max(1,pileShown),L=logs[Math.min(logs.length-1,n-1)];return V0(PILE.x+1.7,PILE.z+L.base.z+0.45+1.45)}
+const kid={g:grp(world,-8.8,0.25,-6.6),path:[],state:'load',timer:1.5,face:Math.PI,loaded:0};
+{const g=kid.g,skin='#f2c9a8',b=grp(g,0,0,0);b.scale.setScalar(0.66);
+ const legL=grp(b,-0.13,0.75,0),legR=grp(b,0.13,0.75,0);[legL,legR].forEach(l=>{mesh(l,cyl(.11,.1,.7,10),'#7d6bb0',0,-0.35,0);box(l,0.26,0.2,0.38,'#e9eef7',0,-0.82,0.05,0.07)});
+ box(b,0.62,0.7,0.44,'#ffd978',0,0.98,0,0.16);box(b,0.64,0.1,0.46,'#f59ab5',0,1.12,0,0.03);
+ mesh(b,sph(0.33),skin,0,1.9,0);[-0.11,0.11].forEach(x=>mesh(b,sph(0.04),'#3d3a52',x,1.94,0.29));
+ const hr=mesh(b,sph(0.34),'#5a3a22',0,1.98,-0.04);hr.scale.set(1.02,0.82,1.02);
+ const bn=mesh(b,new THREE.SphereGeometry(0.36,18,10,0,Math.PI*2,0,Math.PI/2),'#f0707a',0,1.98,0);bn.scale.y=1.25;mesh(b,cyl(.37,.37,.14,18),'#f7b3c8',0,2.0,0);mesh(b,sph(0.12),'#fffaf3',0,2.48,0);
+ const armL=grp(b,-0.4,1.45,0),armR=grp(b,0.4,1.45,0);[armL,armR].forEach(a=>{mesh(a,cyl(.09,.08,.55,8),'#ffd978',0,-0.27,0);mesh(a,sph(0.085),skin,0,-0.58,0)});armL.rotation.x=armR.rotation.x=-0.9;
+ /* wheelbarrow in front */
+ const wb=grp(g,0,0,0.95);const tray=grp(wb,0,0.42,0);tray.rotation.x=0.12;
+ box(tray,0.62,0.06,0.78,'#d8857a',0,0,0,0.03);box(tray,0.06,0.24,0.78,'#d8857a',-0.31,0,0,0.02);box(tray,0.06,0.24,0.78,'#d8857a',0.31,0,0,0.02);box(tray,0.62,0.24,0.06,'#d8857a',0,0,-0.39,0.02);box(tray,0.62,0.28,0.06,'#d8857a',0,0,0.39,0.02);
+ const wh=mesh(wb,cyl(.17,.17,.08,14),'#3d3a52',0,0.17,0.48);wh.rotation.z=Math.PI/2;mesh(wb,cyl(.05,.05,.1,8),'#c9cfdc',0,0.17,0.48).rotation.z=Math.PI/2;
+ [-0.24,0.24].forEach(x=>{const h=box(wb,0.05,0.05,0.85,'#a9785a',x,0.42,-0.62,0.02);h.rotation.x=-0.18;box(wb,0.05,0.3,0.05,'#a9785a',x,0.12,-0.2,0.01)});
+ const kl=[];for(let i=0;i<4;i++){const lg=mesh(tray,cyl(.1,.1,.5,8),['#b07a52','#a56f48','#bb8659','#c49066'][i],-0.15+(i%2)*0.3,0.13+Math.floor(i/2)*0.15,-0.12+(i%2?0.2:0));lg.rotation.x=Math.PI/2;lg.visible=false;kl.push(lg)}
+ Object.assign(kid,{legL,legR,armL,armR,wb,tray,wh,kl});g.traverse(o=>{if(o.isMesh)o.castShadow=true})}
 const drops=[];for(let i=0;i<10;i++){const d=new THREE.Mesh(sph(0.045),B('#7fc3f5'));d.visible=false;world.add(d);drops.push({m:d,v:new THREE.Vector3(),life:0})}
 const tipW=new THREE.Vector3();
-const V=(x,z)=>new THREE.Vector3(x,0,z);
-const FIRE_SPOT=V(3.0,-4.25),TANK_SPOT=V(2.4,-8.3),HOME_SPOT=V(3.4,5.6);
+const FIRE_SPOT=V(-5.05,-6.95),TANK_SPOT=V(11.4,-8.2),HOME_SPOT=V(0.0,8.8);
 function activeRow(){let best=-1,bv=0;S.goals.forEach((g,i)=>{const v=g.a[month]>0?(g.target>0?g.a[month]/g.target:1):0;if(v>bv){bv=v;best=i}});return best}
-function pickSlotZ(r){const n=seeds(S.goals[r],month);const s=n>0?Math.floor(rnd()*n):0;return SLOTZ(s)}
-function route(to){gardener.path=[V(to.x,to.z)];gardener.state='walk'}
-function sendGardener(){if(anim&&!anim.done)return;const r=activeRow(),G=gardener;G.row=r;G.faceTo=null;G.onArrive=null;G.onDone=null;
- if(r<0){route(HOME_SPOT);G.after='idle';return}route(V(rows[r].lane,pickSlotZ(r)));G.after='water'}
+function pickSlotZ(r){const lk=rows[r]&&rows[r].look;return lk?lk.zb+(lk.zf-lk.zb)*rnd():0}
+function route(to){const G=gardener,p=G.g.position,pts=[];
+ const lane=z=>z<-2.2?-4.4:z;/* above the beds the walkway is the strip in front of the shed and cabin */
+ if(Math.abs(p.z-to.z)>0.6||Math.sign(p.x||1)!==Math.sign(to.x||1)){const sx=0.45*Math.sign(to.x||1);pts.push(V(sx,lane(p.z)));if(lane(p.z)!==p.z)pts.unshift(V(p.x,lane(p.z)));pts.push(V(sx,lane(to.z)));if(lane(to.z)!==to.z)pts.push(V(to.x,lane(to.z)))}
+ pts.push(V(to.x,to.z));G.path=pts;G.state='walk'}
+function bedSpot(rect){return V(rect[0]+0.6+rnd()*Math.max(0.1,rect[1]-rect[0]-1.2),rect[3]-0.22)}
+function sendGardener(){if(anim&&anim.phase==='end')return;const G=gardener;G.faceTo=Math.PI;G.onArrive=null;G.onDone=null;
+ const beds=[...FIELDS.map(f=>({r:f.rect,g:-1})),...rows.map((r,i)=>r&&r.f?{r:r.f.rect,g:i}:null).filter(Boolean)];
+ if(!beds.length){G.row=-1;route(HOME_SPOT);G.after='idle';return}
+ let b=beds[Math.floor(rnd()*beds.length)];if(beds.length>1&&b.r===G.bed)b=beds[(beds.indexOf(b)+1)%beds.length];G.bed=b.r;G.row=b.g;route(bedSpot(b.r));G.after='water'}
 
 /* ---------- Monthly playback ---------- */
 const DAYS=[30,31,30],DAYDUR=3.2;
@@ -743,16 +742,16 @@ const txFor=m=>Array.isArray(S.tx[m])&&S.tx[m].length?S.tx[m].filter(t=>t.k==='i
 let clearArm=false;function clearMonth(m){S.bills.forEach(b=>b.a[m]=0);S.goals.forEach(g=>g.a[m]=0);S.tank.a[m]=0;S.income[m]=0;delete S.tx[m]}
 const blankState=()=>({income:[0,0,0],open0:0,tx:{},bills:[],tank:{name:'Emergency fund',account:'',goal:1000,start:0,target:0,a:[0,0,0]},goals:[],rules:{},layout:(S&&S.layout)||{hidden:[],moved:{},added:[]}});
 function opening(m){let o=S.open0||0;for(let k=0;k<m;k++)o+=txFor(k).reduce((s,x)=>s+(x.k==='in'?x.amt:-x.amt),0);return o}
-function niceUnit(mx){const raw=Math.max(25,mx/(logs.length*0.92));return [25,50,100,150,200,250,500,1000,2000,5000].find(s=>s>=raw)||Math.ceil(raw/1000)*1000}
+function niceUnit(mx){return [20,100,200,250,500,1000,2000,5000,10000].find(st=>mx/st<=logs.length*0.97)||Math.ceil(mx/logs.length/1000)*1000}
 function monthStats(m){const tx=txFor(m),open=opening(m);let b=open,mx=Math.max(open,1);tx.forEach(x=>{b+=x.k==='in'?x.amt:-x.amt;mx=Math.max(mx,b)});return{tx,open,end:b,max:mx}}
 function restPile(){const st=monthStats(month);unit=niceUnit(st.max);pileTarget=clamp(Math.floor(Math.max(0,st.end)/unit),0,logs.length)}
-function gardenTargets(){S.goals.forEach((gl,i)=>{const n=anim&&!anim.done&&!anim.reached.has(i)?plantsFor(gl,startBal(gl,month)):seeds(gl,month);let k=0;
- slots.filter(s=>s.row===i).forEach(s=>{const t=s.s<n?1:0;if(t&&!s.target)s.delay=0.15+k++*0.22;else if(!t)s.delay=0;s.target=t})})}
-function snapGarden(){for(const s of slots){s.cur=s.target;s.delay=0}}
+function gardenTargets(snap){S.goals.forEach((gl,i)=>{const r=rows[i];if(!r||!r.look.patch)return;const dep=anim&&!anim.done?((anim.saved||{})['goal'+i]||0):gl.a[month];
+ r.look.patch.set(Math.min(r.look.patch.n,Math.floor(dep/SSTEP+1e-9)),0,snap)})}
+function snapGarden(){gardenTargets(true)}
 const toastsEl=document.getElementById('toasts'),tv=new THREE.Vector3();
 function toast(text,pos,cls){tv.copy(pos);world.localToWorld(tv);tv.project(cam);const x=(tv.x+1)/2*innerWidth,y=(1-tv.y)/2*innerHeight;if(x<0||x>innerWidth||y<40||y>innerHeight)return;
  while(toastsEl.children.length>9)toastsEl.firstChild.remove();const el=document.createElement('div');el.className='toast '+cls;el.textContent=text;el.style.left=clamp(x,70,innerWidth-70)+'px';el.style.top=y+'px';toastsEl.appendChild(el);setTimeout(()=>el.remove(),2700)}
-const pileTop=()=>new THREE.Vector3(PILE.x,0.25+0.3+Math.max(0,pileShown)*0.32/PILE.cols+0.9,PILE.z);
+const pileTop=()=>{const L=logs[Math.max(0,Math.min(logs.length-1,pileShown))];return new THREE.Vector3(PILE.x+L.base.x,0.25+L.base.y+0.9,PILE.z+L.base.z)};
 function startAnim(){if(view)close();const st=monthStats(month);unit=niceUnit(st.max);const days=DAYS[month];
  const byDay={};st.tx.forEach(x=>{const d=clamp(x.d,1,days);(byDay[d]=byDay[d]||[]).push(x)});const ev=[];
  for(const d in byDay){const l=byDay[d];l.forEach((x,i)=>ev.push(Object.assign({},x,{t:(+d-1)+(i+0.5)/l.length*0.9})))}ev.sort((a,b)=>a.t-b.t);
@@ -760,40 +759,39 @@ function startAnim(){if(view)close();const st=monthStats(month);unit=niceUnit(st
  for(const id in SPOTS){const h=SPOTS[id];h.runOver=false;if(h.status==='over')setCoin(h,'ok')}
  anim={spent:{},t:0,days,ev,i:0,bal:st.open,phase:'intro',intro:0,paused:false,reached:new Set(),done:false,queue:[],tq:[],inT:sum('in'),outT:sum('out'),saveT:sum('save')};
  pileTarget=clamp(Math.floor(Math.max(0,st.open)/unit),0,logs.length);pileShown=pileTarget;logs.forEach((l,i)=>{l.g.visible=i<pileShown;l.g.position.copy(l.base);l.drop=0});
- gardenTargets();snapGarden();tankLevel=S.tank.goal?clamp(startBal(S.tank,month)/S.tank.goal,0,1):0;
- const G=gardener;G.onArrive=null;G.onDone=null;G.row=-2;G.faceTo=null;route(FIRE_SPOT);G.after='fire';
- selected=null;flyTo(null);document.body.classList.add('playing');Sound.start();syncSound();updatePlaybar()}
+ A_reset();tankLevel=S.tank.goal?clamp(startBal(S.tank,month)/S.tank.goal,0,1):0;
+  selected=null;flyTo(null);document.body.classList.add('playing');Sound.start();syncSound();updatePlaybar()}
+function A_reset(){anim.saved={};gardenTargets(true);updateFieldStates(true)}
 function fireEv(e){const A=anim;
- if(e.k==='in'){A.bal+=e.amt;toast(`+${fmt(e.amt)} ${e.name||e.desc}`,new THREE.Vector3(PILE.x,4.2,PILE.z),'in');const G=gardener;if(G.state==='fire'||G.state==='chop'){G.chopN=Math.min(6,(G.state==='chop'?G.chopN:0)+3);if(G.state!=='chop'){G.chopT=0;G.hit=false}G.state='chop'}}else A.bal-=e.amt;
+ if(e.k==='in'){A.bal+=e.amt;toast(`+${fmt(e.amt)} ${e.name||e.desc}`,new THREE.Vector3(PILE.x,4.2,PILE.z),'in');if(jack.state==='rest'){jack.state='chop';jack.chopT=0;jack.hit=false;jack.chopN=0}jack.chopN=Math.min(5,jack.chopN+2)}else A.bal-=e.amt;
  const nt=clamp(Math.floor(Math.max(0,A.bal)/unit),0,logs.length);pileTarget=nt;
- if(e.k==='out'){const b=e.bill&&billById(e.bill),h=b&&b.spot&&SPOTS[b.spot];
+ if(e.k==='out'){const b=e.bill&&billById(e.bill),h=b&&byId['field_'+b.id];
   let over=false;if(b){A.spent[b.id]=(A.spent[b.id]||0)+e.amt;over=A.spent[b.id]>b.budget+0.005}
-  if(h){h.pulse=1;h.pulseOver=over;if(over&&!h.runOver){h.runOver=true;setCoin(h,'over')}toast(`−${fmt(e.amt)} ${b.name}`,new THREE.Vector3(h.ctr.x,h.ctr.y+1.5,h.ctr.z),over?'out':'ok')}else toast(`−${fmt(e.amt)} ${b?b.name:(e.name||e.desc)}`,new THREE.Vector3(1.9,3.4,-2.5),over?'out':'ok');
-  const n=clamp(pileShown-nt,1,8);for(let i=0;i<n;i++)A.tq.push({d:i*0.12,dest:STOVE_MOUTH,cb:()=>{fireHeat=1}})}
- else if(e.k==='save'){const gi=e.goal==='tank'?-1:+String(e.goal).slice(4),g=gi<0?S.tank:S.goals[gi];if(!g)return;
-  const dest=gi<0?new THREE.Vector3(2.5,6.9,-10.6):new THREE.Vector3(rows[gi].x,1,8);toast(`${fmt(e.amt)} → ${g.name}`,new THREE.Vector3(PILE.x,4.2,PILE.z),'save');
-  const n=clamp(pileShown-nt,1,3);for(let i=0;i<n;i++)A.tq.push({d:i*0.14,dest,cb:null})}}
+  if(h){h.pulse=1;h.pulseOver=over;updateFieldStates(false);toast(`−${fmt(e.amt)} ${b.name}`,new THREE.Vector3(h.ctr.x,h.ctr.y+1.6,h.ctr.z),over?'out':'ok')}else toast(`−${fmt(e.amt)} ${b?b.name:(e.name||e.desc)}`,new THREE.Vector3(-5.95,3.4,-8.5),over?'out':'ok');
+}
+ else if(e.k==='save'){const gi=e.goal==='tank'?-1:+String(e.goal).slice(4),g=gi<0?S.tank:S.goals[gi];if(!g)return;A.saved=A.saved||{};A.saved[e.goal]=(A.saved[e.goal]||0)+e.amt;if(gi>=0)gardenTargets(false);
+  const dest=gi<0?new THREE.Vector3(11.5,6.9,-10.4):new THREE.Vector3(rows[gi].x,1,rows[gi].look.zf);toast(`${fmt(e.amt)} → ${g.name}`,new THREE.Vector3(PILE.x,4.2,PILE.z),'save');
+}}
 function doToss(q){let from;if(pileShown>pileTarget&&pileShown>0){const l=logs[--pileShown];l.g.visible=false;from=new THREE.Vector3(PILE.x+l.base.x,0.25+l.base.y,PILE.z+l.base.z)}else from=pileTop();
- gardener.toss=0.35;fly(from,q.dest,0.75,q.cb)}
+ fly(from,q.dest,0.75,q.cb)}
 function tickAnim(dt){const A=anim;if(!A||A.paused)return;
  for(let i=A.tq.length-1;i>=0;i--){const q=A.tq[i];q.d-=dt;if(q.d<=0){A.tq.splice(i,1);doToss(q)}}
- if(A.phase==='intro'){A.intro+=dt;const G=gardener;if(G.state==='fire'||A.intro>3.5){if(G.state!=='fire'){G.path=[];G.g.position.set(FIRE_SPOT.x,0.25,FIRE_SPOT.z);G.state='fire'}A.phase='month'}}
+ if(A.phase==='intro'){A.intro+=dt;if(A.intro>1.2)A.phase='month'}
  else if(A.phase==='month'){A.t=Math.min(A.days,A.t+dt/DAYDUR);while(A.i<A.ev.length&&A.ev[A.i].t<=A.t)fireEv(A.ev[A.i++]);if(A.t>=A.days&&A.i>=A.ev.length&&!A.tq.length){A.phase='end';beginEnd()}}
  updatePlaybar()}
 function beginEnd(){const A=anim;A.queue=[];if(S.tank.a[month]>0)A.queue.push('tank');S.goals.forEach((g,i)=>{if(g.a[month]>0)A.queue.push(i)});nextTask()}
 function nextTask(){const A=anim;if(!A||A.done)return;const k=A.queue.shift();if(k===undefined)return finishAnim();const G=gardener,g=k==='tank'?S.tank:S.goals[k];
- if(k==='tank'){route(TANK_SPOT);G.faceTo=Math.PI;G.row=-3}else{const n=Math.max(1,seeds(g,month));route(V(rows[k].lane,SLOTZ(n-1)));G.faceTo=Math.PI/2;G.row=k}
+ if(k==='tank'){route(TANK_SPOT);G.faceTo=Math.PI;G.row=-3}else{route(bedSpot(rows[k].f.rect));G.faceTo=Math.PI;G.row=k}
  G.after='work';
- G.onArrive=()=>{A.reached.add(k);gardenTargets();const add=plantsFor(g,balance(g,month))-plantsFor(g,startBal(g,month));
-  const pos=k==='tank'?new THREE.Vector3(2.5,9.2,-10.6):new THREE.Vector3(rows[k].x,2.6,SLOTZ(Math.max(0,seeds(g,month)-1)));
-  toast(`+${fmt(g.a[month])}${k==='tank'?' · water rising':add>0?` · ${add} new plant${add===1?'':'s'}`:' · growing'}`,pos,'save')};
+ G.onArrive=()=>{A.reached.add(k);const pos=k==='tank'?new THREE.Vector3(11.5,9.2,-10.4):new THREE.Vector3(rows[k].x,2.6,rows[k].look.zf);
+  toast(`+${fmt(g.a[month])}${k==='tank'?' · new leaves':` · ${Math.floor(g.a[month]/SSTEP)} golden flowers`}`,pos,'save')};
  G.onDone=nextTask}
 function setCoin(h,k){if(!h.badge.visible)return;h.badge.material.map=coin[k].t;h.badge.material.needsUpdate=true}
 function restoreCoins(){for(const id in SPOTS){const h=SPOTS[id];if(h.status!=='none')setCoin(h,h.status)}}
-function finishAnim(){const A=anim;if(!A)return;restoreCoins();A.done=true;A.phase='done';A.t=A.days;A.tq=[];A.reached=new Set(['tank',...S.goals.map((g,i)=>i)]);gardenTargets();restPile();updatePlaybar();
+function finishAnim(){const A=anim;if(!A)return;restoreCoins();A.done=true;A.phase='done';A.t=A.days;A.tq=[];A.reached=new Set(['tank',...S.goals.map((g,i)=>i)]);gardenTargets(false);updateFieldStates(false);restPile();updatePlaybar();
  const G=gardener;G.onArrive=null;G.onDone=null;setTimeout(()=>{if(anim===A)sendGardener()},1400);setTimeout(()=>{if(anim===A)Sound.stop(3)},7000);setTimeout(()=>loopAgain(A),11000)}
 function skipAnim(){const A=anim;if(!A||A.done)return;while(A.i<A.ev.length){const e=A.ev[A.i++];A.bal+=e.k==='in'?e.amt:-e.amt}A.queue=[];finishAnim()}
-function stopAnim(){if(!anim)return;anim=null;restoreCoins();Sound.stop();document.body.classList.remove('playing');restPile();gardenTargets();sendGardener()}
+function stopAnim(){if(!anim)return;anim=null;restoreCoins();Sound.stop();document.body.classList.remove('playing');restPile();gardenTargets(false);updateFieldStates(false);sendGardener()}
 /* ---------- Always playing: loops the newest full month that has transactions ---------- */
 function loopMonth(){if(!edited)return month;const has=m=>Array.isArray(S.tx[m])&&S.tx[m].length,span=m=>{const d=S.tx[m].map(t=>t.d);return Math.max(...d)-Math.min(...d)};
  for(let m=2;m>=0;m--)if(has(m)&&span(m)>=20)return m;for(let m=2;m>=0;m--)if(has(m))return m;return -1}
@@ -808,7 +806,7 @@ const pEl=id=>document.getElementById(id);
 function updatePlaybar(){const A=anim;if(!A)return;const d=Math.min(A.days,Math.floor(A.t)+1);
  pEl('pDay').textContent=`${MONTHS[month]} ${A.phase==='month'||A.phase==='intro'?d:A.days}`;pEl('pBar').style.width=(A.t/A.days*100)+'%';
  const pb=pEl('pBal');pb.textContent=(A.bal<0?'−':'')+fmt(Math.abs(A.bal));pb.classList.toggle('neg',A.bal<0);
- pEl('pCap').textContent=A.phase==='intro'?'Heading to the woodpile…':A.phase==='month'?(A.paused?'Paused':'Paychecks stack wood · spending feeds the stove'):A.phase==='end'?'Month’s done · off to tend the savings':`${MONTHS[month]}: ${fmt(A.inT)} in · ${fmt(A.outT)} spent · ${fmt(A.saveT)} saved`;
+ pEl('pCap').textContent=A.phase==='intro'?'Heading to the woodpile…':A.phase==='month'?(A.paused?'Paused':'Paychecks stack wood · spending blooms the fields'):A.phase==='end'?'Month’s done · off to tend the savings':`${MONTHS[month]}: ${fmt(A.inT)} in · ${fmt(A.outT)} spent · ${fmt(A.saveT)} saved`;
  const t=pEl('pToggle'),k=pEl('pSkip');t.textContent=A.done?'↻':A.paused?'▶':'❚❚';t.setAttribute('aria-label',A.done?'Replay':A.paused?'Play':'Pause');k.textContent=A.done?'×':'»';k.setAttribute('aria-label',A.done?'Close playback':'Skip to the end')}
 pEl('pToggle').addEventListener('click',()=>{if(!anim)return;if(anim.done)startAnim();else{anim.paused=!anim.paused;updatePlaybar()}});
 pEl('pSkip').addEventListener('click',()=>{if(!anim)return;if(anim.done)startAnim();else skipAnim()});
@@ -820,7 +818,7 @@ const flies=[];
  const w1=new THREE.Mesh(new THREE.PlaneGeometry(.34,.26),wm),w2=w1.clone();w1.position.x=.17;w2.position.x=-.17;const p1=grp(g,0,0,0),p2=grp(g,0,0,0);p1.add(w1);p2.add(w2);flies.push({g,p1,p2,x,z,ph:i*2.1})});
 
 /* ---------- Furniture: remove, add from a catalog, drag to move ---------- */
-const GROUND=[HOUSE,[-17.2,-0.5,3.25,14.3],[-0.5,16.7,-14.1,14.4]];
+const GROUND=[HOUSE,[-17.2,-0.5,3.25,23.8],[-0.5,16.7,-14.1,23.8]];
 function roomAt(x,z){if(!inR(HOUSE,x,z))return 'Yard';if(z<-5)return x<-10.5?'Kitchen':x<-5?'Bedroom':'Bathroom';return x<-8?'Living room':x<-3.5?'Kids’ room':'Laundry'}
 const rotFp=(f,k)=>{let r=f.slice();for(let i=0;i<((k%4)+4)%4;i++)r=[r[2],r[3],-r[1],-r[0]];return r};
 const ov=(a,b,p=0.04)=>a[0]<b[1]-p&&a[1]>b[0]+p&&a[2]<b[3]-p&&a[3]>b[2]+p;
@@ -874,7 +872,7 @@ let mv=null;const fpMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),B('#5fc58b'
 function fits(h){const r=rectOf(h),pts=[[r[0],r[2]],[r[1],r[2]],[r[0],r[3]],[r[1],r[3]],[(r[0]+r[1])/2,(r[2]+r[3])/2]];
  if(!pts.every(([x,z])=>GROUND.some(G=>inR(G,x,z))))return false;if(WALLS.some(w=>ov(r,w)))return false;
  for(const o of hot){if(o===h||o.hidden)continue;const q=rectOf(o);if(q&&ov(r,q,0.06))return false}
- for(const row of rows){const hw=S.goals.length<=4?1.0:0.75;if(ov(r,[row.x-hw,row.x+hw,-11.1,10.6]))return false}return true}
+ for(const f of FIELDS)if(ov(r,f.rect))return false;return true}
 function showFp(){const h=mv.h,r=rectOf(h);fpMesh.scale.set(r[1]-r[0]+0.2,r[3]-r[2]+0.2,1);fpMesh.position.set((r[0]+r[1])/2,floorAt((r[0]+r[1])/2,(r[2]+r[3])/2)+0.04,(r[2]+r[3])/2);
  mv.ok=fits(h);fpMesh.material.color.set(mv.ok?'#5fc58b':'#f0707a');fpMesh.visible=true;
  document.getElementById('mvTxt').textContent=mv.ok?`Drag the ${h.label.toLowerCase()} or tap where it should go`:'It doesn’t fit here: it overlaps something';document.getElementById('mvDone').disabled=!mv.ok}
@@ -903,6 +901,59 @@ function vCatalog(){const L=layout();return `${head('Add an object')}<h2>Furnitu
  ${[['Inside','in'],['Inside or out','any'],['Yard','out']].map(([t,w])=>`<h3>${t}</h3><div class="grid2">${Object.entries(CATALOG).filter(([k,c])=>c.where===w).map(([k,c])=>`<button class="btn sm ghost" style="justify-content:flex-start" data-act="addObj" data-type="${k}">+ ${esc(c.name)}</button>`).join('')}</div>`).join('')}`}
 const objActions=h=>h&&h.orig?`<div class="actions">${h.movable?`<button class="btn sm ghost" data-act="moveObj" data-spot="${h.id}">Move ${h.added||!h.wall?'or turn':''} it</button>`:''}<button class="btn sm ghost" data-act="hideObj" data-spot="${h.id}">${h.added?(rmArm===h.id?'Tap again to remove':'Remove from house'):'Remove from house'}</button></div>${h.movable?'':'<p class="sub">Wall and counter items can’t move.</p>'}`:'';
 let rmArm=null;
+/* needs, wants and savings: set categories start out as one or the other; a custom line is a need when it names needed things */
+const NEED_IDS=new Set(['housing','heat','electric','water','internet','phone','groceries','fuel','car','health','insurance','debt','childcare','household','clothing','pets','home']);
+function autoNW(b){if(SETBY[b.cat])return NEED_IDS.has(b.cat)?'need':'want';return SET.some(c=>NEED_IDS.has(c.id)&&c.line.test(b.name))?'need':'want'}
+const nwOf=b=>b.nw==='need'||b.nw==='want'?b.nw:autoNW(b);
+const nwOpts=b=>['need','want'].map(k=>`<option value="${k}" ${nwOf(b)===k?'selected':''}>${k==='need'?'Need':'Want'}</option>`).join('');
+function nwSplit(m){const need=S.bills.filter(b=>nwOf(b)==='need').reduce((t,b)=>t+b.a[m],0),want=S.bills.filter(b=>nwOf(b)==='want').reduce((t,b)=>t+b.a[m],0)+unsortedSum(m),save=[S.tank,...S.goals].reduce((t,g)=>t+g.a[m],0);return {need,want,save}}
+function nwHTML(){const {need,want,save}=nwSplit(month),inc=S.income[month]||0,pc=v=>inc?Math.round(v/inc*100)+'%':'—',bn=S.bills.filter(b=>nwOf(b)==='need').reduce((t,b)=>t+b.budget,0),bw=S.bills.filter(b=>nwOf(b)==='want').reduce((t,b)=>t+b.budget,0),bs=[S.tank,...S.goals].reduce((t,g)=>t+(g.target||0),0);
+ const chip=(t,v,b,c,goal)=>`<div style="background:${c};border-radius:14px;padding:10px 12px"><div style="font-size:13px;color:var(--soft)">${t} · ${pc(v)} <span style="opacity:.7">(aim ${goal})</span></div><b style="font-size:20px">${fmt(v)}</b><div style="font-size:12px;color:var(--soft)">budget ${fmt(b)}</div></div>`;
+ return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">${chip('Needs',need,bn,'#f3eefc','50%')}${chip('Wants',want,bw,'#fdeef3','30%')}${chip('Savings',save,bs,'#fff6dc','20%')}</div>`}
+/* ---------- Budget fields: one bed per category in front of the house, a plant per $10 of budget ---------- */
+const fieldsG=new THREE.Group();world.add(fieldsG);let FIELDS=[],FSTEP=10,fieldSig='';
+const FZONES_BY={need:[[-16.6,-1.4,-2.6,23.5]],want:[[1.4,16.3,-2.6,7.9]],save:[[1.4,16.3,9.7,23.5]]};let FZONES=FZONES_BY.need;
+const FCOL=['#f7a6bf','#c7b2f2','#a6cff2','#ffb36b','#f59ab5','#ffffff','#9fd7ff','#ffcf9e','#d8c6f4','#f0707a','#b8e6c9','#ffd2e1','#e8a0d8','#8fd3c7'];
+function fieldColor(b){const i=SET.findIndex(c=>c.id===b.cat);return FCOL[(i>=0?i:7+S.bills.indexOf(b))%FCOL.length]}
+function packFields(list,step,zones){if(zones)FZONES=zones;if(!list.length)return [];const out=[];let zi=0,x=FZONES[0][0],z=FZONES[0][2],shelf=0;
+ for(const b of list){const n=b.isGoal?Math.max(5,Math.ceil(goalScale(b.g)/step)):Math.max(1,Math.ceil(Math.max(b.budget,0)/step)),c=Math.min(24,Math.max(3,Math.round(Math.sqrt(n*1.8)))),r=Math.ceil(n/c),w=c*FSP+0.4,d=r*FSP+0.4+0.45;
+  for(;;){const Z=FZONES[zi];if(!Z)return null;if(w>Z[1]-Z[0]){zi++;if(!FZONES[zi])return null;x=FZONES[zi][0];z=FZONES[zi][2];shelf=0;continue}
+   if(x+w>Z[1]){x=Z[0];z+=shelf+0.55;shelf=0}if(z+d>Z[3]){zi++;if(!FZONES[zi])return null;x=FZONES[zi][0];z=FZONES[zi][2];shelf=0;continue}break}
+  out.push({b,n,c,r,x0:x,z0:z,w,d,zi,Z:FZONES[zi],sh:zi+':'+z});x+=w+0.55;shelf=Math.max(shelf,d)}
+ /* stretch each shelf to the zone's full width and an even depth, so the beds line up like a quilt */
+ const shelves={};out.forEach(p=>(shelves[p.sh]=shelves[p.sh]||[]).push(p));
+ for(const k in shelves){const L=shelves[k],Z=L[0].Z,gaps=(L.length-1)*0.55,used=L.reduce((a,p)=>a+p.w,0),extra=Math.max(0,(Z[1]-Z[0])-gaps-used),dmax=Math.max(...L.map(p=>p.d));
+  let x=Z[0];for(const p of L){p.w+=extra*p.w/used;p.x0=x;x+=p.w+0.55;p.d=dmax;p.c=Math.max(1,Math.min(p.n,Math.floor((p.w-0.3)/FSP)));p.r=Math.ceil(p.n/p.c)}}
+ return out}
+function signDraw(f){if(f.goal!=null)return goalSignDraw(f);const x=f.tex.c.getContext('2d'),b=f.b,col=fieldColor(b);x.clearRect(0,0,256,112);x.fillStyle='#fffaf3';rrect(x,0,0,256,112,16);x.fill();x.fillStyle=col;rrect(x,6,6,244,100,12);x.fill();
+ x.fillStyle='#fffaf3';rrect(x,14,14,228,84,9);x.fill();x.fillStyle='#3d3a52';x.textAlign='center';x.textBaseline='alphabetic';if(f.patch){x.font='600 15px Fredoka, sans-serif';x.fillStyle='#8a86a0';x.fillText(f.patch.T.name.toUpperCase().split('').join(String.fromCharCode(8202)),128,34)}x.fillStyle='#3d3a52';let fs=26;const nm=b.name;do{x.font=`700 ${fs}px Fredoka, sans-serif`;fs-=2}while(x.measureText(nm).width>214&&fs>13);
+ x.fillText(nm,128,62);const sp=fieldSpent(b);x.font='600 20px Fredoka, sans-serif';x.fillStyle=sp>b.budget+0.005?'#c2414d':'#5a5672';x.fillText(`${fmt(sp)} of ${fmt(b.budget)}`,128,89);f.tex.t.needsUpdate=true;f.shown=Math.round(sp)}
+function goalSignDraw(f){const x=f.tex.c.getContext('2d'),g=S.goals[f.goal];if(!g)return;x.clearRect(0,0,256,112);x.fillStyle='#fffaf3';rrect(x,0,0,256,112,16);x.fill();x.fillStyle='#ffc93c';rrect(x,6,6,244,100,12);x.fill();
+ x.fillStyle='#fffaf3';rrect(x,14,14,228,84,9);x.fill();x.fillStyle='#6e4210';x.textAlign='center';x.textBaseline='alphabetic';let fs=30;const nm=g.name||' ';do{x.font=`700 ${fs}px Fredoka, sans-serif`;fs-=2}while(x.measureText(nm).width>214&&fs>13);x.fillText(nm,128,50);
+ const bal=balance(g,month),p=g.goal>0?Math.min(1,bal/g.goal):0;x.fillStyle='#f3e6c4';rrect(x,30,62,196,12,6);x.fill();x.fillStyle='#e0a91a';rrect(x,30,62,Math.max(12,196*p),12,6);x.fill();
+ x.font='600 17px Fredoka, sans-serif';x.fillStyle='#6e4210';x.fillText(`${fmt(bal)} of ${fmt(g.goal)}`,128,94);f.tex.t.needsUpdate=true;f.shown=Math.round(bal)}
+function fieldSpent(b){return anim&&!anim.done?(anim.spent[b.id]||0):b.a[month]}
+function buildFields(){const list=S.bills.slice().filter(b=>b.budget>0||b.a[month]>0).sort((a,b)=>b.budget-a.budget),goals=S.goals.map((g,i)=>({isGoal:true,g,gi:i,id:'goal'+i}));
+ const sig=list.map(b=>b.id+':'+b.name+':'+b.budget+':'+b.cat+':'+nwOf(b)).join('|')+'#'+goals.map(x=>x.g.name+':'+goalScale(x.g)).join('|');if(sig===fieldSig)return;fieldSig=sig;
+ for(const r of rows)if(r&&r.f){r.f.patch.dispose();PATCHES.delete(r.f.patch);r.f.tex.t.dispose()}rows=[];
+ for(const f of FIELDS){f.patch.dispose();PATCHES.delete(f.patch);f.tex.t.dispose()}
+ for(let i=hot.length-1;i>=0;i--)if(hot[i].kind==='field'||hot[i].kind==='goal'){delete byId[hot[i].id];hot[i].mats.forEach(m=>m.dispose());hot.splice(i,1)}
+ for(let i=targets.length-1;i>=0;i--){const h=targets[i].userData.hot;if(h&&(h.kind==='field'||h.kind==='goal'))targets.splice(i,1)}
+ while(fieldsG.children.length)fieldsG.remove(fieldsG.children[0]);FIELDS=[];
+ let packed=null;/* the roomiest spacing that still fits at the smallest $ per flower, so the garden fills the yard */
+ out:for(const st of [10,20,25,50,100,200,250,500,1000,5000])for(const sp of [1.0,0.9,0.8,0.72,0.64,0.56]){FSP=sp;
+  const a=packFields(list.filter(b=>nwOf(b)==='need'),st,FZONES_BY.need);if(!a)continue;const b=packFields(list.filter(b=>nwOf(b)==='want'),st,FZONES_BY.want);if(!b)continue;const c=packFields(goals,st,FZONES_BY.save);if(!c)continue;
+  packed=[...a,...b,...c];FSTEP=st;SSTEP=st;break out}if(!packed)return;
+ for(const p of packed){const b=p.b,gl=!!b.isGoal,bx=p.x0+p.w/2,bz=p.z0+(p.d-0.45)/2,g=grp(fieldsG,bx,0.25,bz);box(g,p.w,0.2,p.d-0.45,gl?'#6b4632':'#a8775c',0,0,0,0.1);
+  const st=mesh(g,cyl(.05,.05,1.0,6),'#c99c76',-p.w/2+0.55,0.5,(p.d-0.45)/2+0.22);const sg=grp(g,-p.w/2+0.55,1.15,(p.d-0.45)/2+0.25);sg.rotation.y=0.35;
+  const tex=canvasTex(256,112,()=>{}),side=M('#fffaf3'),bm=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.66,0.05),[side,side,side,side,new THREE.MeshStandardMaterial({map:tex.t,roughness:.9}),side]);shade(bm);bm.userData.keep=true;sg.add(bm);
+  hitBox(g,p.w,0.9,p.d-0.45,0.1);const h=gl?reg(g,b.id,{kind:'goal',label:b.g.name}):reg(g,'field_'+b.id,{kind:'field',label:b.name});if(gl)h.gi=b.gi;else h.billId=b.id;byId[h.id]=h;
+  const sx=p.c>1?Math.min(FSP*1.6,(p.w-0.45)/(p.c-1)):0,sz=p.r>1?Math.min(FSP*1.6,(p.d-0.9)/(p.r-1)):0,pts=[];for(let k=0;k<p.n;k++){const c=k%p.c,r=Math.floor(k/p.c),rowN=Math.min(p.c,p.n-r*p.c);pts.push([bx-(rowN-1)*sx/2+c*sx,0.45,bz+(p.r-1)*sz/2-r*sz])}
+  const patch=new Patch(fieldsG,pts,null,gl,packed.indexOf(p));PATCHES.add(patch);const f={b,patch,tex,h,sign:sg,rect:[p.x0,p.x0+p.w,p.z0,p.z0+p.d],goal:gl?b.gi:null};
+  if(gl){const zf=bz+(p.r-1)*sz/2,zb=bz-(p.r-1)*sz/2;rows[b.gi]={x:bx,lane:p.x0-0.35,look:{patch,zf,zb},f};signDraw(f)}else{FIELDS.push(f);signDraw(f)}}
+ updateFieldStates(true);gardenTargets(true)}
+function updateFieldStates(snap){for(const r of rows)if(r&&r.f&&Math.round(balance(S.goals[r.f.goal]||{start:0,a:[0,0,0]},month))!==r.f.shown)signDraw(r.f);for(const f of FIELDS){const b=f.b,sp=fieldSpent(b),n=f.patch.n;
+  f.patch.set(Math.min(n,Math.floor(sp/FSTEP+1e-9)),Math.min(n,Math.floor(Math.max(0,sp-b.budget)/FSTEP+1e-9)),snap);if(Math.round(sp)!==f.shown)signDraw(f)}}
 /* ---------- State → scene ---------- */
 const byId={};hot.forEach(h=>byId[h.id]=h);hot.forEach(h=>{h.room0=h.room});layoutOn=true;
 SET.forEach(c=>{const h=SPOTS[c.spot];if(h){h.home=c.id;if(h.suggest)h.suggest=c.name}});
@@ -911,14 +962,15 @@ const billAt=sid=>S.bills.find(b=>b.spot===sid);
 const billById=id=>S.bills.find(b=>b.id===id);
 const isOver=b=>b.a[month]>b.budget;
 function applyMonth(rerender=true){let overN=0;
- for(const id in SPOTS){const h=SPOTS[id],b=billAt(id);h.status=h.hidden?'none':b?(isOver(b)?'over':'ok'):(h.suggest?'idea':'none');if(h.status==='over')overN++;
+ buildFields();updateFieldStates(false);overN=S.bills.filter(b=>isOver(b)).length;
+ for(const id in SPOTS){const h=SPOTS[id];h.status='none';
   h.badge.visible=h.status!=='none';if(h.badge.visible){h.badge.material.map=coin[h.status].t;h.badge.material.needsUpdate=true}}
  S.goals.forEach((gl,i)=>packetDraw(i,month));gardenTargets();
- plaqueDraw(month);if(!anim){restPile();if(activeRow()!==gardener.row)sendGardener()}
+ plaqueDraw(month);if(!anim){restPile()}
  const spent=S.bills.reduce((s,b)=>s+b.a[month],0)+unsortedSum(month),saved=[S.tank,...S.goals].reduce((s,g)=>s+g.a[month],0),left=S.income[month]-spent-saved;
  document.getElementById('stats').innerHTML=[['Take-home',S.income[month]],['Bills',spent],['Saved',saved,'saved'],['Left over',left,left<0?'neg':'']]
   .map(([l,v,c])=>`<div class="stat ${c||''}"><span>${l}</span><b>${v<0?'−':''}${fmt(Math.abs(v))}</b></div>`).join('');
- document.getElementById('hint').innerHTML=!S.bills.length?'Tap any object to give it a category':overN?`<b>${overN} over budget</b> · tap anything`:'All on budget · tap anything';
+ document.getElementById('hint').innerHTML=!S.bills.length?'Add categories in Budget to plant fields':`${overN?`<b>${overN} over budget</b>`:'All on budget'} · 1 flower = ${fmt(FSTEP)}`;
  document.getElementById('startBtn').style.display=edited?'none':'';
  {const n=unsortedOf(month).length,sb=document.getElementById('sortBtn');sb.style.display=n?'':'none';sb.textContent=`Sort ${n} purchase${n===1?'':'s'}`}
  document.querySelectorAll('#months button').forEach((b,i)=>b.setAttribute('aria-pressed',i===month));
@@ -934,7 +986,7 @@ const PAL=['#b9a7ea','#f7a6bf','#a6cff2','#ffd76e','#f6b48f','#bfe4d6','#d8c6f4'
 const spotOpts=sel=>Object.values(SPOTS).filter(h=>!h.hidden||h.id===sel).map(h=>{const b=billAt(h.id);return `<option value="${h.id}" ${h.id===sel?'selected':''}>${esc(h.room)} · ${esc(h.label)}${b&&h.id!==sel?' (has '+esc(b.name)+')':''}</option>`}).join('');
 const catOpts=sel=>`<optgroup label="Set categories">${SET.map(c=>{const o=billOfCat(c.id);return `<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name)}${o&&c.id!==sel?' (combine with '+esc(o.name)+')':''}</option>`}).join('')}</optgroup><option value="custom" ${sel==='custom'?'selected':''}>Custom category</option>`;
 const freeOpts=sel=>Object.values(SPOTS).filter(h=>h.id===sel||(!billAt(h.id)&&!h.hidden)).map(h=>`<option value="${h.id}" ${h.id===sel?'selected':''}>${esc(h.room)} · ${esc(h.label)}${h.home&&!billOfCat(h.home)?'':''}</option>`).join('');
-function homelessHTML(){const hl=S.bills.filter(b=>!b.spot||!SPOTS[b.spot]);return hl.length?`<div class="note" style="background:#f3eefc"><b>${hl.length} categor${hl.length===1?'y needs':'ies need'} a spot in the house.</b> Tap ${hl.length===1?'it':'one'} to choose an empty object: ${hl.map(b=>`<button class="btn sm ghost" style="min-height:36px;margin:6px 6px 0 0;background:#fff" data-pick="${b.id}">${esc(b.name)}</button>`).join('')}</div>`:''}
+function homelessHTML(){return '';const hl=S.bills.filter(b=>!b.spot||!SPOTS[b.spot]);return hl.length?`<div class="note" style="background:#f3eefc"><b>${hl.length} categor${hl.length===1?'y needs':'ies need'} a spot in the house.</b> Tap ${hl.length===1?'it':'one'} to choose an empty object: ${hl.map(b=>`<button class="btn sm ghost" style="min-height:36px;margin:6px 6px 0 0;background:#fff" data-pick="${b.id}">${esc(b.name)}</button>`).join('')}</div>`:''}
 /* the month's transactions behind a category or savings row */
 function txListHTML(list){const real=Array.isArray(S.tx[month])&&S.tx[month].length;if(!list.length)return `<p class="sub" style="margin-top:12px">No transactions in ${MONTHS[month]}.</p>`;
  const tot=list.reduce((x,t)=>x+t.amt,0);
@@ -944,7 +996,7 @@ const linesHTML=b=>(b.lines&&(b.lines.length>1||b.lines[0].name!==b.name)?`<p cl
 function histHTML(arr,cur){const mx=Math.max(...arr,1);return `<div class="hist">${arr.map((v,i)=>`<div class="${i===cur?'cur':''}"><em>${fmt(v)}</em><i style="height:${Math.max(6,v/mx*70)}px"></i>${MONTHS[i]}</div>`).join('')}</div>`}
 const head=tag=>`<div class="sh-top"><span class="tag">${tag}</span><button class="x" data-act="close" aria-label="Close">×</button></div>`;
 function vBill(b){const v=b.a[month],d=v-b.budget,over=d>0,h=SPOTS[b.spot],cu=b.cat==='custom';
- return `${head(cu?'Custom category':'Set category')}<h2>${esc(b.name)}</h2><p class="where">${h?esc(h.room)+' · '+esc(h.label):'<b>Needs a spot</b>: pick one under “Lives in”'}${b.due?' · due '+esc(b.due):''}</p>
+ return `${head(cu?'Custom category':'Set category')}<h2>${esc(b.name)}</h2><p class="where">${(()=>{const f=FIELDS.find(f=>f.b.id===b.id);return f?f.patch.T.name:'Field'})()} · ${Math.max(1,Math.ceil(b.budget/FSTEP))} flowers · 1 flower = ${fmt(FSTEP)}${b.due?' · due '+esc(b.due):''}</p>
  <div class="big"><b>${fmt(v)}</b><span class="pill ${over?'over':'ok'}">${d===0?'Right on budget':over?fmt(d)+' over budget':fmt(-d)+' under budget'}</span></div>
  <div class="meter ${over?'over':''}"><i style="width:${b.budget?Math.min(100,v/b.budget*100):100}%"></i></div>
  <p class="sub">Budget ${fmt(b.budget)} a month · ${S.income[month]?(v/S.income[month]*100).toFixed(1):0}% of take-home pay</p>${linesHTML(b)}
@@ -952,31 +1004,22 @@ function vBill(b){const v=b.a[month],d=v-b.budget,over=d>0,h=SPOTS[b.spot],cu=b.
  <details class="edit" ${h?'':'open'}><summary>Edit this category</summary>
   <label class="f">Name<input type="text" id="e-name" value="${esc(b.name)}"></label>
   <div class="grid2" style="margin-top:10px"><label class="f">Monthly budget<input type="number" inputmode="decimal" id="e-budget" value="${b.budget}"></label><label class="f">Spent in ${MONTHS[month]}<input type="number" inputmode="decimal" id="e-spent" value="${v}"></label></div>
-  <div class="grid2" style="margin-top:10px"><label class="f">Category<select id="e-cat">${catOpts(b.cat)}</select></label><label class="f">Lives in<select id="e-spot"><option value="">Not in the house</option>${spotOpts(b.spot)}</select></label></div>
+  <div class="grid2" style="margin-top:10px"><label class="f">Category<select id="e-cat">${catOpts(b.cat)}</select></label><label class="f">Need or want<select id="e-nw">${nwOpts(b)}</select></label><label class="f">Lives in<select id="e-spot"><option value="">Not in the house</option>${spotOpts(b.spot)}</select></label></div>
   <div class="actions"><button class="btn sm" data-act="saveBill" data-id="${b.id}">Save</button><button class="btn sm danger" data-act="delBill" data-id="${b.id}">Delete category</button></div>
- </details>${h?`<details class="edit"><summary>Move or remove the ${esc(h.label.toLowerCase())}</summary>${objActions(h)}<p class="sub">${esc(b.name)} will need a new spot.</p></details>`:''}`}
-function vSpot(h){const home=h.home&&SETBY[h.home],homeFree=home&&!billOfCat(home.id),movable=S.bills.filter(b=>b.spot!==h.id).sort((a,b)=>(a.spot?1:0)-(b.spot?1:0));
- return `${head(esc(h.room))}<h2>${esc(h.label)}</h2><p class="where">${home?(homeFree?`Home of <b>${esc(home.name)}</b> (not in your budget).`:'Free spot.'):'Free spot.'}</p>
- ${homeFree?`<h3>Add ${esc(home.name)}</h3><div class="grid2"><label class="f">Monthly budget<input type="number" inputmode="decimal" id="h-budget" placeholder="0"></label><div class="actions" style="margin:0;align-self:end"><button class="btn sm" data-act="addSetHere" data-spot="${h.id}" data-cat="${home.id}">Add ${esc(home.name)}</button></div></div>`:''}
- <h3>${homeFree?'Or make':'Make'} a custom category here</h3>
- <label class="f">Name<input type="text" id="n-name" placeholder="e.g. Babysitting, Hosting, Music lessons"></label>
- <div class="grid2" style="margin-top:10px"><label class="f">Monthly budget<input type="number" inputmode="decimal" id="n-budget" placeholder="0"></label><label class="f">Spent in ${MONTHS[month]}<input type="number" inputmode="decimal" id="n-spent" placeholder="Same as budget"></label></div>
- <div class="actions"><button class="btn sm" data-act="addHere" data-spot="${h.id}">Add custom category</button></div>
- <h3>This object</h3>${objActions(h)}
- ${movable.length?`<h3>Or move a category here</h3><div class="grid2"><select id="m-bill" aria-label="Category to move">${movable.map(b=>`<option value="${b.id}">${esc(b.name)}${b.spot&&SPOTS[b.spot]?' (in '+esc(SPOTS[b.spot].label)+')':' (needs a spot)'}</option>`).join('')}</select><button class="btn sm ghost" data-act="moveHere" data-spot="${h.id}">Move here</button></div>`:''}`}
-const goalOf=id=>id==='tank'?S.tank:S.goals[+String(id).slice(4)];
+ </details>`}
+function vSpot(h){return `${head(esc(h.room))}<h2>${esc(h.label)}</h2><p class="where">Your budget grows in the fields out front.</p><h3>This object</h3>${objActions(h)}`}
 function vGoal(h){const tank=h.kind==='tank',g=tank?S.tank:S.goals[h.gi],bal=balance(g,month),noTx=!(Array.isArray(S.tx[month])&&S.tx[month].length),gid=tank?'tank':'goal'+h.gi;
  const f=(k,label,val,type='number',extra='')=>`<label class="f" ${extra}>${label}<input type="${type}" ${type==='number'?'inputmode="decimal" step="any"':'maxlength="40"'} data-live="${k}" data-gid="${gid}" value="${type==='number'?Math.round(val*100)/100:esc(val)}"></label>`;
- return `<div id="gview">${goalView(h)}</div><h3>Edit ${tank?'the tower':'this row'}</h3><p class="sub">Updates as you type.</p>
+ return `<div id="gview">${goalView(h)}</div><h3>Edit ${tank?'the tree':'this bed'}</h3><p class="sub">Updates as you type.</p>
  <div class="grid2" style="margin-top:10px">${f('name','Name',g.name,'text','style="grid-column:1 / -1"')}${f('bal','Saved so far',bal)}${f('goal','Goal total',g.goal)}${f('target','Target / month',g.target)}${noTx?f('month',`Added in ${MONTHS[month]}`,g.a[month]):`<p class="sub" style="align-self:end;margin:0">${MONTHS[month]}’s deposits come from your uploaded transactions.</p>`}
  ${f('acct','Bank account',g.account||'','text','style="grid-column:1 / -1"')}</div>`}
 function goalView(h){const tank=h.kind==='tank',g=tank?S.tank:S.goals[h.gi],v=g.a[month],bal=balance(g,month),met=v>=g.target,left=Math.max(0,g.goal-bal),mo=g.target>0?Math.ceil(left/g.target):0;
- const where=tank?`The water tower · ${g.goal?Math.round(bal/g.goal*100):0}% full`:`Garden row ${h.gi+1} · ${seeds(g,month)} of ${SLOTS} plants · each plant is 10% of the goal${gardener.row===h.gi?' · the gardener is working here':''}`;
+ const where=tank?`The tree · ${g.goal?Math.round(bal/g.goal*100):0}% leafed out`:`Garden row ${h.gi+1} · ${seeds(g,month)} of ${SLOTS} plants · each plant is 10% of the goal${gardener.row===h.gi?' · the gardener is working here':''}`;
  return `${head(tank?'Safety net':'Savings goal')}<h2>${esc(g.name)}</h2><p class="where">${where}${g.account?' · '+esc(g.account):''}</p>
  <div class="big"><b>${fmt(v)}</b><span class="pill ${met?'ok':'over'}">${met?(v>g.target?fmt(v-g.target)+' above target':'Target met'):fmt(g.target-v)+' short of target'}</span></div>
  <div class="meter ${tank?'water':''}"><i style="width:${g.goal?Math.min(100,bal/g.goal*100):0}%"></i></div>
  <p class="sub">${fmt(bal)} saved of ${fmt(g.goal)} · target ${fmt(g.target)} a month</p>
- ${histHTML(g.a,month)}<p class="note">${left?(mo?`At ${fmt(g.target)} a month the ${tank?'tank fills':'goal is reached'} in about ${mo} month${mo===1?'':'s'}.`:'Set a monthly target to see when.'):'Goal reached!'} ${tank?'':'Each plant is 10% of the goal.'}</p>${txListHTML(txFor(month).filter(t=>t.k==='save'&&t.goal===(tank?'tank':'goal'+h.gi)))}`}
+ ${histHTML(g.a,month)}<p class="note">${left?(mo?`At ${fmt(g.target)} a month the ${tank?'tree fills out':'goal is reached'} in about ${mo} month${mo===1?'':'s'}.`:'Set a monthly target to see when.'):'Goal reached!'} ${tank?'':'Each plant is 10% of the goal.'}</p>${txListHTML(txFor(month).filter(t=>t.k==='save'&&t.goal===(tank?'tank':'goal'+h.gi)))}`}
 let liveT=null;
 sheet.addEventListener('input',e=>{const el=e.target,k=el.dataset.live;if(!k)return;const g=goalOf(el.dataset.gid);if(!g)return;const n=num(el.value);
  if(k==='name')g.name=el.value.slice(0,40);
@@ -1049,9 +1092,6 @@ function vMenu(){const un=unsortedOf(month).length,iOS=/iphone|ipad|ipod/i.test(
   :`<p class="sub">Load a backup on this or another device.</p><label class="drop" style="margin-top:10px"><b style="color:var(--ink)">Choose a backup file</b><span>cozy-budget-backup-….json</span><input type="file" id="rs-file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label>`}</div>
  <div class="card"><h3>Budget and statements</h3><p class="sub">Upload, edit or sort.</p>
   <div class="actions"><button class="btn sm" data-act="goBudget" data-to="upload">Upload</button><button class="btn sm ghost" data-act="goBudget" data-to="edit">Edit budget</button>${un?`<button class="btn sm ghost" data-act="goBudget" data-to="sort">Sort ${un}</button>`:''}</div></div>
- <div class="card"><h3>Objects in your house</h3><p class="sub">Add furniture, or tap an object to move or remove it.</p>
-  <div class="actions"><button class="btn sm" data-act="catalog">Add an object</button>${(layout().hidden.length||Object.keys(layout().moved).length||layout().added.length)?`<button class="btn sm ghost" data-act="layoutReset">${rmArm==='__all'?'Tap again to put everything back':'Put everything back'}</button>`:''}</div>
-  ${layout().hidden.length?`<p class="sub" style="margin-top:10px">Removed: ${layout().hidden.map(id=>SPOTS[id]?`<button class="btn sm ghost" style="min-height:34px;margin:4px 6px 0 0;background:#fff" data-act="unhide" data-spot="${id}">↩ ${esc(SPOTS[id].label)}</button>`:'').join('')}</p>`:''}</div>
  <div class="card"><h3>Put it on your home screen</h3><p class="sub">${standalone()?'<span class="okline">✓ You’re using the home-screen app.</span>':installEvt?'Opens full screen and protects your data.':iOS?'Safari → Share → <b>Add to Home Screen</b>.':'Browser menu → <b>Install app</b>.'}</p>${installEvt&&!standalone()?'<div class="actions"><button class="btn sm" data-act="install">Install</button></div>':''}</div>
  <div class="card"><h3>Start over</h3><p class="sub">Erase everything and go back to the example.${edited&&backupDue()?' <span class="warnline">Back up first.</span>':''}</p>
   <div class="actions"><button class="btn sm danger" data-act="menuReset">${resetArm?'Tap again to erase everything':'Reset to sample budget'}</button></div></div>`}
@@ -1066,7 +1106,7 @@ function groupsFor(m){const g={};for(const t of S.tx[m]||[]){if(t.k==='xfer'&&!S
  return Object.values(g).map(x=>Object.assign(x,{total:x.tx.reduce((s,t)=>s+t.amt,0)})).sort((a,b)=>b.total-a.total)}
 function targetOpts(cur,hint){const H=hint&&SETBY[hint]&&!billOfCat(hint)?SETBY[hint]:null,unused=SET.filter(c=>!billOfCat(c.id)&&c!==H);
  return `<option value="">Choose…</option>${H?`<option value="s:${H.id}">+ Add set category: ${esc(H.name)}</option>`:''}<optgroup label="Your categories">${S.bills.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(b=>`<option value="b:${b.id}" ${cur==='b:'+b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</optgroup>
- <optgroup label="Savings"><option value="g:tank" ${cur==='g:tank'?'selected':''}>${esc(S.tank.name)} (water tower)</option>${S.goals.map((g,i)=>`<option value="g:goal${i}" ${cur==='g:goal'+i?'selected':''}>${esc(g.name)}</option>`).join('')}</optgroup>
+ <optgroup label="Savings"><option value="g:tank" ${cur==='g:tank'?'selected':''}>${esc(S.tank.name)} (the tree)</option>${S.goals.map((g,i)=>`<option value="g:goal${i}" ${cur==='g:goal'+i?'selected':''}>${esc(g.name)}</option>`).join('')}</optgroup>
  <optgroup label="Add a set category">${unused.map(c=>`<option value="s:${c.id}">${esc(c.name)}</option>`).join('')}</optgroup>
  <optgroup label="Other"><option value="new">+ New custom category…</option><option value="i:income" ${cur==='i:income'?'selected':''}>Money coming in (refund, deposit)</option><option value="i:ignore" ${cur==='i:ignore'?'selected':''}>Ignore (moved between my accounts)</option></optgroup>`}
 const curOf=x=>x.k==='out'&&x.bill?'b:'+x.bill:x.k==='save'?'g:'+x.goal:x.k==='in'?'i:income':(x.k==='ignore'||x.k==='xfer')?'i:ignore':'';
@@ -1095,7 +1135,7 @@ function vBudget(){const hasTx=Array.isArray(S.tx[month])&&S.tx[month].length;if
  if(budgetTab==='overview'){const {inc,items,sav,used,left}=segments(),base=Math.max(inc,used)||1;
   const segs=[...items,...sav].filter(x=>x.v>0).map(x=>{const p=x.v/base*100;return `<div class="seg" data-pick="${x.id}" style="width:${p}%;background:${x.c}" title="${esc(x.name)} ${fmt(x.v)}">${p>=7&&inc?Math.round(x.v/inc*100)+'%':''}</div>`}).join('')+(left>0?`<div class="seg left" style="width:${left/base*100}%" title="Left over">${left/base>=0.07?Math.round(left/inc*100)+'%':''}</div>`:'');
   const row=x=>`<button class="lg" data-pick="${x.id}"><span class="d" style="background:${x.c}"></span><span>${esc(x.name)}${x.over?`<small>${fmt(x.over)} over</small>`:''}</span><b>${fmt(x.v)}</b><em>${inc?(x.v/inc*100).toFixed(1):'0.0'}%</em></button>`;
-  body=`${homelessHTML()}<p class="sub" style="margin-top:12px">The bar is 100% of ${fmt(inc)} take-home pay in ${MONTHS[month]}. Each tick marks 10%.</p>
+  body=`${homelessHTML()}${nwHTML()}<p class="sub" style="margin-top:12px">The bar is 100% of ${fmt(inc)} take-home pay in ${MONTHS[month]}. Each tick marks 10%.</p>
   <div class="money"><div class="track">${segs}</div><div class="ticks">${'<i></i>'.repeat(10)}</div><div class="tickl"><span>0%</span><span>50%</span><span>100%</span></div></div>
   ${left<0?`<p class="warn">Spending and saving come to ${fmt(-left)} more than take-home pay this month.</p>`:''}
   <div class="legend"><h3 style="margin:10px 0 2px">Bills</h3>${items.map(row).join('')}<h3 style="margin:14px 0 2px">Savings</h3>${sav.map(row).join('')}
@@ -1109,10 +1149,10 @@ function vBudget(){const hasTx=Array.isArray(S.tx[month])&&S.tx[month].length;if
    <label class="f">Budget<input type="number" inputmode="decimal" data-ed="budget" data-i="${i}" value="${b.budget}"></label>
    <label class="f">Spent<input type="number" inputmode="decimal" data-ed="spent" data-i="${i}" value="${b.a[month]}"></label>
    <button class="del" data-act="delRow" data-i="${i}" aria-label="Delete ${esc(b.name)}">×</button>
-   <div class="wide grid2"><label class="f">Category<select data-ed="cat" data-i="${i}">${catOpts(b.cat)}</select></label><label class="f">Lives in<select data-ed="spot" data-i="${i}" ${b.spot?'':'style="border-color:#e8606c"'}><option value="">Needs a spot</option>${spotOpts(b.spot)}</select></label></div>${linesHTML(b)}</div>`).join('')}
+   <div class="wide grid2"><label class="f">Category<select data-ed="cat" data-i="${i}">${catOpts(b.cat)}</select></label><label class="f">Need or want<select data-ed="nw" data-i="${i}">${nwOpts(b)}</select></label><label class="f">Lives in<select data-ed="spot" data-i="${i}" ${b.spot?'':'style="border-color:#e8606c"'}><option value="">Needs a spot</option>${spotOpts(b.spot)}</select></label></div>${linesHTML(b)}</div>`).join('')}
   <div class="actions"><button class="btn sm ghost" data-act="addRow">+ Add custom category</button></div>
   <h3>Savings</h3>${[S.tank,...S.goals].map((g,i)=>`<div class="erow">
-   <label class="f nm">${i===0?'Water tower':'Garden row '+i}<input type="text" data-ed="gname" data-g="${i}" value="${esc(g.name)}"></label>
+   <label class="f nm">${i===0?'The tree':'Savings bed '+i}<input type="text" data-ed="gname" data-g="${i}" value="${esc(g.name)}"></label>
    <label class="f">Target / mo<input type="number" inputmode="decimal" data-ed="gtarget" data-g="${i}" value="${g.target}"></label>
    <label class="f">Saved<input type="number" inputmode="decimal" data-ed="gsaved" data-g="${i}" value="${g.a[month]}"></label>${i?`<button class="del" data-act="delGoal" data-g="${i}" aria-label="Remove ${esc(g.name)}">×</button>`:'<span></span>'}
    <div class="wide grid2"><label class="f">Goal total<input type="number" inputmode="decimal" data-ed="ggoal" data-g="${i}" value="${g.goal}"></label><label class="f">Bank account<input type="text" data-ed="gacct" data-g="${i}" value="${esc(g.account||'')}" placeholder="e.g. Ally savings ••1234"></label></div></div>`).join('')}
@@ -1125,7 +1165,7 @@ function vBudget(){const hasTx=Array.isArray(S.tx[month])&&S.tx[month].length;if
   <div class="card"><h3>Budget</h3><p class="sub">Your monthly bills and savings. Replaces your categories.</p>${dz('b','Choose budget','Excel, CSV or PDF','.csv,.json,.xlsx,.xls,.xlsm,.ods,.pdf,text/csv,application/json,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel',0)}</div>
   <div class="card"><h3>Transactions</h3><p class="sub">One month of statements. Pick every account at once so transfers between them cancel out.</p>${dz('t','Choose statements','PDF, CSV, Excel or OFX/QFX · several at once','.csv,.xlsx,.xls,.xlsm,.ods,.pdf,.ofx,.qfx,.qbo,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel',1)}</div>
   <p class="sub" style="margin-top:12px">Files are read on this device and never uploaded.</p>
-  <details class="edit"><summary>File formats</summary><p class="sub">Budget: a name and amount on each line. “Take-home pay” sets income; savings, retirement and IRA lines become garden rows; “emergency fund” fills the tower.</p><p class="sub" style="margin-top:8px">Transactions: date, description, amount (spending negative), or separate debit and credit columns.</p>
+  <details class="edit"><summary>File formats</summary><p class="sub">Budget: a name and amount on each line. “Take-home pay” sets income; savings, retirement and IRA lines become garden rows; “emergency fund” leafs out the tree.</p><p class="sub" style="margin-top:8px">Transactions: date, description, amount (spending negative), or separate debit and credit columns.</p>
    <textarea id="tpl" readonly aria-label="Current budget as CSV">${esc(toCSV())}</textarea><div class="actions"><button class="btn sm ghost" data-act="copyCsv">Copy budget as CSV</button></div></details>`}
  return `${head(MONTHS[month]+' 2026')}<h2>Budget</h2><div class="tabs" role="tablist">${tabs}</div>${body}`}
 function render(){if(!view)return;let html='';
@@ -1146,8 +1186,8 @@ function render(){if(!view)return;let html='';
 function open(v){view=v;render()}
 function close(){sheet.classList.remove('open');document.body.classList.remove('sheet-open');view=null;selected=null;flyTo(null);if(!anim&&typeof autoPlay==='function')autoPlay(2000)}
 function select(id){const h=byId[id];if(!h)return;if(h.kind==='hoe')return hoeAddRow();selected=h;
- if(h.kind==='spot'){const b=billAt(id);open(b?{t:'bill',id:b.id}:{t:'spot',id})}else if(h.kind==='pile')open({t:'pile'});else open({t:'goal',id});flyTo(h)}
-function pick(id){if(id==='__sort'){budgetTab='sort';return open({t:'budget'})}if(byId[id])return select(id);const b=billById(id);if(!b)return;if(b.spot&&SPOTS[b.spot])select(b.spot);else{selected=null;open({t:'bill',id})}}
+ if(h.kind==='field')open({t:'bill',id:h.billId});else if(h.kind==='spot')open({t:'spot',id});else if(h.kind==='pile')open({t:'pile'});else open({t:'goal',id});flyTo(h)}
+function pick(id){if(id==='__sort'){budgetTab='sort';return open({t:'budget'})}if(byId[id])return select(id);const b=billById(id);if(!b)return;if(byId['field_'+id])select('field_'+id);else{selected=null;open({t:'bill',id})}}
 function assign(b,sid){if(sid){const other=billAt(sid);if(other&&other!==b)other.spot=null}b.spot=sid||null}
 
 sheet.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-tab],[data-pick]');if(!t)return;
@@ -1184,13 +1224,13 @@ sheet.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-ta
  if(a==='restoreCancel'){restoreFile=null;restoreReady=null;menuMsg='';view.keep=true;return render()}
  if(a==='goBudget'){menuMsg='';budgetTab=t.dataset.to;return open({t:'budget'})}
  if(a==='install'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;view.keep=true;render()});return}
- if(a==='menuReset'){if(!resetArm){resetArm=true;view.keep=true;return render()}resetArm=false;if(anim)stopAnim();S=clone(SAMPLE);S.rules={};edited=false;month=2;document.getElementById('months').style.display='none';buildGarden();try{localStorage.removeItem(KEY)}catch(err){}applyMonth(false);updateMenuDot();menuMsg='Back to the sample budget.';view.keep=true;return render()}
+ if(a==='menuReset'){if(!resetArm){resetArm=true;view.keep=true;return render()}resetArm=false;if(anim)stopAnim();S=clone(SAMPLE);S.rules=S.rules||{};edited=false;month=SAMPLE_MONTH;document.getElementById('months').style.display='none';buildGarden();try{localStorage.removeItem(KEY)}catch(err){}applyMonth(false);updateMenuDot();menuMsg='Back to the sample budget.';view.keep=true;return render()}
  if(a==='txImport'&&pendingTx){const p=pendingTx;pendingTx=null;try{finishTx(p.raw,p.n)}catch(err){uploadMsg='Those transactions couldn’t be imported.';render()}return}
  if(a==='txCancel'){pendingTx=null;uploadMsg='';view.keep=true;return render()}
  if(a==='pdfImport'&&pendingPDF){const p=pendingPDF;pendingPDF=null;try{importText(null,p.nm,p.rows)}catch(err){uploadMsg='Those transactions couldn’t be imported.';render()}return}
  if(a==='pdfCancel'){pendingPDF=null;uploadMsg='';view.keep=true;return render()}
  if(a==='addSetHere'){const c=t.dataset.cat;if(billOfCat(c))return;const amt=num(v('h-budget').value);const b={id:uid(),name:SETBY[c].name,cat:c,budget:amt,a:[amt,amt,amt],due:'',note:'',spot:null};S.bills.push(b);assign(b,t.dataset.spot);save(true);applyMonth(false);open({t:'bill',id:b.id})}
- if(a==='saveBill'){const b=billById(t.dataset.id),sp0=b.a[month];b.name=v('e-name').value.trim()||b.name;b.budget=num(v('e-budget').value);b.a[month]=num(v('e-spent').value);assign(b,v('e-spot').value||null);const nc=v('e-cat').value,dst=nc!=='custom'&&S.bills.find(x=>x.cat===nc&&x!==b);
+ if(a==='saveBill'){const b=billById(t.dataset.id),sp0=b.a[month];{const nw=v('e-nw');if(nw)b.nw=nw.value;}b.name=v('e-name').value.trim()||b.name;b.budget=num(v('e-budget').value);b.a[month]=num(v('e-spent').value);assign(b,v('e-spot').value||null);const nc=v('e-cat').value,dst=nc!=='custom'&&S.bills.find(x=>x.cat===nc&&x!==b);
   if(dst){mergeInto(S,b,dst);S.bills=S.bills.filter(x=>x!==b);save(true);applyMonth(false);if(dst.spot){selected=SPOTS[dst.spot];flyTo(selected)}return open({t:'bill',id:dst.id})}b.cat=nc;if(nc!=='custom'&&!b.spot)placeSet(b);save(b.a[month]===sp0);applyMonth(false);
   if(b.spot){selected=SPOTS[b.spot];flyTo(selected)}else selected=null;view.keep=true;render()}
  if(a==='delBill'){S.bills=S.bills.filter(b=>b.id!==t.dataset.id);for(const m in S.tx)recompute(+m);save(true);applyMonth(false);close()}
@@ -1201,7 +1241,7 @@ sheet.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-ta
  if(a==='delRow'){S.bills.splice(+t.dataset.i,1);for(const m in S.tx)recompute(+m);save(true);applyMonth(false);view.keep=true;render()}
  if(a==='addGoal'&&addGoalRow()){view.keep=true;render();return}
  if(a==='delGoal'){S.goals.splice(+t.dataset.g-1,1);buildGarden();save(true);gardener.row=-1;applyMonth(false);sendGardener();view.keep=true;render();return}
- if(a==='reset'){S=clone(SAMPLE);S.rules={};edited=false;month=2;document.getElementById('months').style.display='none';buildGarden();try{localStorage.removeItem(KEY)}catch(err){}applyMonth(false);view.keep=true;render()}
+ if(a==='reset'){S=clone(SAMPLE);S.rules=S.rules||{};edited=false;month=SAMPLE_MONTH;document.getElementById('months').style.display='none';buildGarden();try{localStorage.removeItem(KEY)}catch(err){}applyMonth(false);view.keep=true;render()}
  if(a==='copyCsv'){const txt=toCSV(),ta=v('tpl');const done=()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy current budget as CSV',1600)};
   const fallback=()=>{ta.focus();ta.select();t.textContent='Selected · copy it from the box'};
   try{navigator.clipboard.writeText(txt).then(done,fallback)}catch(err){fallback()}}});
@@ -1214,6 +1254,7 @@ sheet.addEventListener('change',e=>{const el=e.target;if(el.id==='sortRemember')
  if(ed==='budget')S.bills[i].budget=num(el.value);
  if(ed==='spent')S.bills[i].a[month]=num(el.value);
  if(ed==='spot'){assign(S.bills[i],el.value||null);save(true);applyMonth(false);view.keep=true;return render()}
+ if(ed==='nw'){S.bills[i].nw=el.value;fieldSig='';save(true);applyMonth(false);view.keep=true;return render()}
  if(ed==='cat'){const b=S.bills[i],nc=el.value,dst=nc!=='custom'&&S.bills.find(x=>x.cat===nc&&x!==b);
   if(dst){mergeInto(S,b,dst);S.bills.splice(i,1)}else{b.cat=nc;if(nc!=='custom'&&!b.spot)placeSet(b)}save(true);applyMonth(false);view.keep=true;return render()}
  if(ed==='gname')G.name=el.value.trim().slice(0,40)||G.name;
@@ -1500,7 +1541,7 @@ function importText(text,name,rowsIn){let n=0,extra='';catMsg='';
   const sets=bills.filter(b=>b.cat!=='custom'),cust=bills.filter(b=>b.cat==='custom'),lines=sets.reduce((x,b)=>x+b.lines.length,0);
   catMsg=`<b>Budget loaded:</b> ${lines} line${lines===1?'':'s'} → ${sets.length} categor${sets.length===1?'y':'ies'}.`+
    (cust.length?` ${cust.length} custom: ${cust.map(b=>esc(b.name)+(coversOf(b).length?` (collects ${coversOf(b).map(id=>SETBY[id].name.toLowerCase()).join(' and ')})`:'')).join(', ')}.`:'');
-  extra+=` ${goals.length+(tank?1:0)} garden row${goals.length+(tank?1:0)===1?'':'s'}${tank?' + tower':''}.`}
+  extra+=` ${goals.length+(tank?1:0)} garden row${goals.length+(tank?1:0)===1?'':'s'}${tank?' + tree':''}.`}
  save();applyMonth(false);const unplaced=S.bills.filter(b=>!b.spot).length;
  uploadMsg=catMsg?catMsg+esc(extra):`<b>Budget loaded:</b> ${n} categor${n===1?'y':'ies'}.${esc(extra)}`;catMsg='';budgetTab='upload';render()}
 
@@ -1537,38 +1578,63 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();zoomGoal=clamp(zoomGoal*M
 
 /* ---------- Resize & loop ---------- */
 function resize(){const w=innerWidth,h=innerHeight,a=w/h;renderer.setSize(w,h,false);
- halfH=Math.max(19.5,25.5/a);const tp=halfH*(a<1?1.04:1.12),bt=halfH*(a<1?0.96:0.88);
+ halfH=Math.max(23.5,27.5/a);const tp=halfH*(a<1?1.04:1.12),bt=halfH*(a<1?0.96:0.88);
  cam.left=-halfH*a;cam.right=halfH*a;cam.top=tp;cam.bottom=-bt;
- const nb=a<0.8?1.28:1;if(nb!==baseZoom){zoomGoal*=nb/baseZoom;zoom*=nb/baseZoom;baseZoom=nb}cam.updateProjectionMatrix()}
+ const nb=a<0.8?1.06:1;if(nb!==baseZoom){zoomGoal*=nb/baseZoom;zoom*=nb/baseZoom;baseZoom=nb}cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();zoom=zoomGoal=baseZoom;
 
 function tickGardener(dt,t){const G=gardener,g=G.g;
- G.can.visible=G.state==='water'||G.state==='work';G.axe.visible=G.state==='chop';stumpAxe.visible=!G.axe.visible;
+ G.can.visible=G.state==='water'||G.state==='work';
  if(G.state==='walk'){if(G.path.length){const tgt=G.path[0],dx=tgt.x-g.position.x,dz=tgt.z-g.position.z,d=Math.hypot(dx,dz);
-   if(d<0.05)G.path.shift();else{const st=Math.min(d,(anim&&!anim.done?(anim.phase==='intro'?5:2.3):1.7)*dt);g.position.x+=dx/d*st;g.position.z+=dz/d*st;G.face=Math.atan2(dx,dz)}}
-  const sw=reduce?0:Math.sin(t*9)*0.55;G.legL.rotation.x=sw;G.legR.rotation.x=-sw;G.armL.rotation.x=-sw*0.8;G.armR.rotation.x=sw*0.3-0.4;G.can.rotation.x=0;g.position.y=0.25+(reduce?0:Math.abs(Math.sin(t*9))*0.05);
-  if(!G.path.length){G.state=G.after||'idle';G.timer=G.state==='work'?3.6:2.5+rnd()*2;if(G.onArrive){const f=G.onArrive;G.onArrive=null;f()}}}
+   if(d<0.05)G.path.shift();else{const st=Math.min(d,(anim&&anim.phase==='end'?2.3:1.6)*dt);g.position.x+=dx/d*st;g.position.z+=dz/d*st;G.face=Math.atan2(dx,dz)}}
+  const sw=reduce?0:Math.sin(t*8)*0.5;G.legL.rotation.x=sw;G.legR.rotation.x=-sw;G.armL.rotation.x=-sw*0.8;G.armR.rotation.x=sw*0.3-0.4;G.can.rotation.x=0;g.position.y=0.25+(reduce?0:Math.abs(Math.sin(t*8))*0.04);
+  if(!G.path.length){G.state=G.after||'idle';G.timer=G.state==='work'?3.6:3+rnd()*3;if(G.onArrive){const f=G.onArrive;G.onArrive=null;f()}}}
  else{G.legL.rotation.x=G.legR.rotation.x=0;g.position.y=0.25;
-  if(G.state==='water'||G.state==='work'){G.face=G.faceTo!=null?G.faceTo:Math.PI/2;G.armR.rotation.x=-1.1;G.armL.rotation.x=-0.2;G.can.rotation.x=0.9+(reduce?0:Math.sin(t*3)*0.08);
+  if(G.state==='water'||G.state==='work'){G.face=G.faceTo!=null?G.faceTo:Math.PI;G.armR.rotation.x=-1.1;G.armL.rotation.x=-0.2;G.can.rotation.x=0.9+(reduce?0:Math.sin(t*3)*0.08);
    G.tip.getWorldPosition(tipW);world.worldToLocal(tipW);
    if(!reduce&&Math.random()<dt*14){const d=drops.find(x=>x.life<=0);if(d){d.m.position.copy(tipW);d.v.set(Math.sin(G.face)*0.7,0.3,Math.cos(G.face)*0.7);d.life=1;d.m.visible=true}}
-   G.timer-=dt;if(G.timer<=0){if(G.state==='work'){G.state='wait';const f=G.onDone;G.onDone=null;f&&f()}else if(G.row>=0){route(V(g.position.x,pickSlotZ(G.row)));G.after='water'}else G.state='idle'}}
-  else if(G.state==='chop'){G.face=Math.atan2(BLOCK.x-g.position.x,BLOCK.z-g.position.z);G.chopT+=dt;const ph=G.chopT/0.62;
-   const ang=ph<0.6?-0.4-2.6*(ph/0.6):-3.0+2.2*Math.min(1,(ph-0.6)/0.14);G.armR.rotation.x=ang;G.armL.rotation.x=ang*0.85;
-   if(!G.hit&&ph>=0.74){G.hit=true;if(!reduce){fly(BLOCK,pileTop(),0.55,null,0.42);fly(BLOCK,pileTop(),0.7,null,0.38)}}
-   if(ph>=1){G.chopT=0;G.hit=false;if(--G.chopN<=0)G.state='fire'}}
-  else if(G.state==='fire'){G.face=Math.atan2(1.9-g.position.x,-2.5-g.position.z);G.can.rotation.x=0;G.armL.rotation.x=-0.3;
-   if(G.toss>0){G.toss=Math.max(0,G.toss-dt);G.armR.rotation.x=-2.4*Math.sin((1-G.toss/0.35)*Math.PI)}else G.armR.rotation.x=-0.25}
-  else{G.face=Math.PI/4;G.armR.rotation.x=-0.3;G.armL.rotation.x=0;G.can.rotation.x=0}}
+   G.timer-=dt;if(G.timer<=0){if(G.state==='work'){G.state='wait';const f=G.onDone;G.onDone=null;f&&f()}else sendGardener()}}
+  else if(G.state==='idle'){G.face=Math.PI/4;G.armR.rotation.x=-0.3;G.armL.rotation.x=0;G.can.rotation.x=0;G.timer-=dt;if(G.timer<=0){G.timer=4;sendGardener()}}
+  else{G.armR.rotation.x=-0.3;G.armL.rotation.x=0}}
  let df=G.face-g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));g.rotation.y+=df*(1-Math.exp(-dt*8));
  for(const d of drops){if(d.life<=0)continue;d.life-=dt*1.6;d.v.y-=9*dt;d.m.position.addScaledVector(d.v,dt);if(d.life<=0||d.m.position.y<0.45){d.life=0;d.m.visible=false}}}
+/* he just chops: a few swings, a breather, again */
+function tickJack(dt,t){const J=jack,g=J.g;g.rotation.y=Math.atan2(BLOCK.x-g.position.x,BLOCK.z-g.position.z);J.legL.rotation.x=J.legR.rotation.x=0;
+ const ease=x=>x<0.5?2*x*x:1-Math.pow(-2*x+2,2)/2,lerp=(a,b,k)=>a+(b-a)*k;let ang,lean=0,dip=0;
+ if(J.state==='chop'){J.chopT+=dt;const ph=J.chopT/1.7;
+  if(ph<0.45){const k=ease(ph/0.45);ang=lerp(-0.4,-2.95,k);lean=lerp(0,-0.12,k);if(ph>0.05)SPLIT.up.visible=true}
+  else if(ph<0.56){const k=(ph-0.45)/0.11;ang=-2.95-0.12*Math.sin(k*Math.PI/2);lean=-0.12-0.03*k}
+  else if(ph<0.65){const k=(ph-0.56)/0.09,q=k*k;ang=lerp(-3.07,-0.55,q);lean=lerp(-0.15,0.2,q);dip=0.06*q}
+  else if(ph<0.82){const k=(ph-0.65)/0.17;ang=-0.55+0.08*Math.sin(k*Math.PI);lean=lerp(0.2,0.12,k);dip=lerp(0.06,0.02,k)}
+  else{const k=ease((ph-0.82)/0.18);ang=lerp(-0.55,-0.4,k);lean=lerp(0.12,0,k);dip=lerp(0.02,0,k)}
+  if(!J.hit&&ph>=0.65){J.hit=true;splitLog()}
+  if(ph>=1){J.chopT=0;J.hit=false;if(--J.chopN<=0){J.state='rest';J.rest=2.2+rnd()*2.5}}
+  J.armR.rotation.x=J.armL.rotation.x=ang;g.rotation.x=lean;g.position.y=0.25-dip;const bend=dip*6;J.legL.rotation.x=J.legR.rotation.x=-bend*0.3}
+ else{const k=1-Math.exp(-dt*5);J.armR.rotation.x+=(-0.35-J.armR.rotation.x)*k;J.armL.rotation.x=J.armR.rotation.x;g.rotation.x+=(0-g.rotation.x)*k;g.position.y=0.25+(reduce?0:Math.sin(t*2.2)*0.012);
+  J.rest-=dt;if(J.rest<=0){J.state='chop';J.chopN=2+Math.floor(rnd()*3);J.chopT=0;J.hit=false}}
+ tickSplit(dt)}
+/* the kid: load at the shed, run to the stove, tip it in, run back */
+function tickKid(dt,t){const K=kid,g=K.g;
+ if(K.state==='go'){const tgt=K.dest,dx=tgt.x-g.position.x,dz=tgt.z-g.position.z,d=Math.hypot(dx,dz);
+  if(d<0.05&&K.pts&&K.pts.length){K.dest=K.pts.shift()}else if(d<0.05){K.state=K.next;K.timer=K.state==='load'?2.2:1.4;K.face=K.state==='load'?Math.PI:Math.atan2(STOVE_MOUTH.x-g.position.x,STOVE_MOUTH.z-g.position.z)}
+  else{const st=Math.min(d,(K.loaded?1.9:2.6)*dt);g.position.x+=dx/d*st;g.position.z+=dz/d*st;K.face=Math.atan2(dx,dz);K.wh.rotation.x-=st/0.17}
+  const sw=reduce?0:Math.sin(t*13)*0.6;K.legL.rotation.x=sw;K.legR.rotation.x=-sw;g.position.y=0.25+(reduce?0:Math.abs(Math.sin(t*13))*0.05);K.tray.rotation.x=0.12}
+ else{K.legL.rotation.x=K.legR.rotation.x=0;g.position.y=0.25;K.timer-=dt;
+  if(K.state==='load'){K.tray.rotation.x=0.12;const want=Math.min(4,Math.floor((2.2-K.timer)/0.5));while(K.loaded<want){K.kl[K.loaded].visible=true;K.loaded++}
+   if(K.timer<=0){K.loaded=4;K.kl.forEach(l=>l.visible=true);K.state='go';K.dest=V0(-8.8,-7.5);K.pts=[KID_DUMP];K.next='dump'}}
+  else if(K.state==='dump'){const p=1-K.timer/1.4;K.tray.rotation.x=0.12-Math.sin(Math.min(1,p*1.4)*Math.PI/2)*0.7*(p<0.85?1:(1-p)/0.15);
+   if(K.loaded>0&&p>0.3+0.12*(4-K.loaded)){K.loaded--;K.kl[K.loaded].visible=false;fireHeat=Math.max(fireHeat,0.75)}
+   if(K.timer<=0){K.tray.rotation.x=0.12;K.state='go';K.dest=V0(-8.8,-7.5);K.pts=[kidLoadSpot()];K.next='load'}}}
+ let df=K.face-g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));g.rotation.y+=df*(1-Math.exp(-dt*9))}
 const clock=new THREE.Clock();let first=true;
 function tick(){const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime,k=1-Math.exp(-dt*5);
  focus.lerp(focusGoal,k);zoom+=(zoomGoal-zoom)*k;cam.position.copy(focus).add(OFF);cam.lookAt(focus);cam.zoom=zoom;cam.updateProjectionMatrix();
+ for(const p of PATCHES)p.update(dt);
  for(const h of hot){const sel=selected===h,hov=hovered===h;
-  if(h.kind==='goal'){h.g.rotation.z=reduce?0:Math.sin(t*1.3+h.phase)*0.05;const gs=sel?1.2:1;h.g.scale.setScalar(h.g.scale.x+(gs-h.g.scale.x)*k);continue}
-  if(h.kind==='hoe'){h.badge.position.y=h.badge.userData.y+(reduce?0:Math.sin(t*2)*0.12);for(const m of h.mats)m.emissiveIntensity=hov?0.18:0;continue}
-  if(h.kind==='tank'||h.kind==='pile')continue;
+  if(h.kind==='field'||h.kind==='goal'){const pu=h.pulse>0?Math.sin(h.pulse*Math.PI):0;if(h.pulse>0)h.pulse=Math.max(0,h.pulse-dt*1.3);
+   for(const m of h.mats){m.emissiveIntensity=pu>0?pu*0.5:sel?0.16:hov?0.1:0;m.emissive.set(pu>0?(h.pulseOver?'#f0707a':'#7fb8ec'):'#b9a7ea')}continue}
+
+   if(h.kind==='tank'||h.kind==='pile')continue;
   const pu=h.pulse>0?Math.sin(h.pulse*Math.PI):0;if(h.pulse>0)h.pulse=Math.max(0,h.pulse-dt*1.3);
   h.g.scale.setScalar(h.base*(1+(sel?0.04:0)+pu*0.14));
   for(const m of h.mats){m.emissiveIntensity=pu>0?pu*0.55:sel?0.28:hov?0.14:0;if(pu>0)m.emissive.set(h.pulseOver?'#f0707a':'#7fb8ec');else if(sel||hov)m.emissive.set('#b9a7ea')}
@@ -1576,19 +1642,18 @@ function tick(){const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime,k=1
    else if(anim&&!anim.done?h.runOver:h.status==='over'){const s=reduce?0.6:(Math.sin(t*4.5+h.phase)+1)/2;h.ring.visible=true;h.ring.material.color.set('#f0707a');h.ring.material.opacity=sel?0.95:0.3+0.55*s;h.ring.scale.setScalar(1+0.12*s)}
    else{h.ring.visible=sel;h.ring.material.color.set('#b9a7ea');h.ring.material.opacity=0.85;h.ring.scale.setScalar(1)}}
   if(h.badge.visible){h.badge.position.y=h.badge.userData.y;h.badge.scale.setScalar(h.status==='over'?0.9:sel?0.85:0.62)}}
- const tb=anim&&!anim.done&&!anim.reached.has('tank')?startBal(S.tank,month):balance(S.tank,month);const lv=S.tank.goal?clamp(tb/S.tank.goal,0,1):0;tankLevel+=(lv-tankLevel)*(1-Math.exp(-dt*2.5));gauge.scale.y=Math.max(0.01,2.8*tankLevel);gauge.position.y=-1.4+1.4*tankLevel;
+ const tb=anim&&!anim.done&&!anim.reached.has('tank')?startBal(S.tank,month):balance(S.tank,month);const lv=S.tank.goal?clamp(tb/S.tank.goal,0,1):0;tankLevel+=(lv-tankLevel)*(1-Math.exp(-dt*2.5));tickLeaves(dt,t);
  for(const s of slots){if(s.delay>0){s.delay-=dt;continue}s.cur+=(s.target-s.cur)*(1-Math.exp(-dt*(s.target?6:9)));
   const v=s.target?Math.min(1,s.cur*1.08+Math.sin(s.cur*Math.PI)*0.12):s.cur;s.g.scale.setScalar(Math.max(0.001,v));s.g.visible=v>0.01;s.g.rotation.z=reduce?0:Math.sin(t*1.6+s.phase)*0.05}
- tickGardener(dt,t);tickAnim(dt);tickPile(dt);tickFire(dt,t);tickFliers(dt);
- routerLed.material.color.set(Math.sin(t*6)>0?'#6be3a8':'#2f9e6c');
+ tickGardener(dt,t);tickJack(dt,t);tickKid(dt,t);tickCabin(dt);tickAnim(dt);tickPile(dt);tickFire(dt,t);tickFliers(dt);
  for(const f of flies){const a=reduce?f.ph:t*0.5+f.ph;f.g.position.set(f.x+Math.cos(a)*1.6,2.6+Math.sin(t*1.7+f.ph)*0.4,f.z+Math.sin(a*1.3)*1.4);f.g.rotation.y=-a;const fl=reduce?0.4:Math.sin(t*14+f.ph)*0.9;f.p1.rotation.z=fl;f.p2.rotation.z=-fl}
  renderer.render(scene,cam);
  if(first){first=false;const l=document.getElementById('loading');l.style.opacity=0;setTimeout(()=>l.remove(),600)}
  requestAnimationFrame(tick)}
 applyMonth();
-for(const s of slots){s.cur=s.target;s.delay=0}
+snapGarden();updateFieldStates(true);
 tankLevel=S.tank.goal?clamp(balance(S.tank,month)/S.tank.goal,0,1):0;
-{const r=activeRow();gardener.row=r;if(r>=0){gardener.g.position.set(rows[r].lane,0.25,pickSlotZ(r));gardener.path=[];gardener.state='water';gardener.timer=2}}
+{const all=[...FIELDS.map(f=>f.rect),...rows.filter(r=>r&&r.f).map(r=>r.f.rect)];if(all.length){const sp=bedSpot(all[Math.floor(rnd()*all.length)]);gardener.g.position.set(sp.x,0.25,sp.z);gardener.path=[];gardener.state='water';gardener.timer=2.5;gardener.faceTo=Math.PI}}
 restPile();pileShown=pileTarget;logs.forEach((l,i)=>l.g.visible=i<pileShown);
 updateMenuDot();if(edited)askPersist();
 autoPlay(2500,true);

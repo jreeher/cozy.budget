@@ -1,16 +1,30 @@
 # Cozy Budget
 
-A cozy 2.5D house where every monthly bill is an object you can tap, and savings grow in a garden outside.
+A cozy isometric homestead: every budget category is a flower field that blooms as you spend and wilts when you go over, savings beds bloom gold, the checking account is a woodpile in a shed, and the emergency fund is a tree that leafs out as it fills.
 
-**Live demo:** https://invert-able.com/cozy.budget/
+`index.html` is the Fields version (live on the site). `classic.html` is the earlier house version, where each bill lived in an object inside a cutaway house; its notes follow.
 
-- A six-room cutaway house, yard and garden where every object can hold a bill. Over-budget bills get a pulsing red ring.
-- Tap anything to see its bill, or to add one to an empty object. Lavender "+" coins suggest new categories.
-- The Budget button shows a 100% bar of where take-home pay goes, plus an editor and CSV upload. Edits stay in your browser.
-- Press Play month to watch the month unfold to cozy music: a bearded lumberjack chops wood for every paycheck, spending feeds the stove, and at the end he tends the savings that got money.
-- Each garden row is a savings goal with 10 plants, one for every 10% of the goal. Add rows and link them to your savings accounts.
-- The emergency fund is an old wooden water tower that fills up as you save.
+## Classic version
 
-This is a demo with a made-up sample budget. No real financial data is used.
+- Six-room cutaway house: kitchen, living room, bedroom, bathroom, kids' room and laundry, plus a yard and garden.
+- Every object is clickable. Objects with a bill show a gold coin; over-budget bills get a pulsing red ring under them. Lavender "+" coins mark idea spots (bike, doghouse, grill, shed, coffee maker, yoga mat, crib).
+- Tap an empty object to add a new bill to it or move an existing bill there.
+- **Budget** button: a 100% bar of take-home pay split into each bill, savings and what's left (10% ticks), an editor for pay, bills, spots and savings, and CSV/JSON upload with auto-placement. Edits save in the browser.
+- **Play month**: a slow day-by-day playback with generated cozy music (Web Audio, toggle with ♪). A bearded lumberjack chops wood at the block whenever a paycheck lands, stacking the woodpile (checking account); every purchase tosses logs into the outdoor stove while that object pulses, and the pile burns down as money is spent. At month's end he leaves the fire to tend the garden rows and water tower that received money.
+- Upload a bank transaction CSV (date, description, amount) in Budget → Upload to play your real month. Merchants are matched to objects (Safeway → fridge, Shell → gas can, Netflix → TV); unknown spending goes to "Everything else".
+- Each garden row is a savings goal with 10 plants, one per 10% of the goal; its seed packet shows what you're saving for. Add up to 6 rows in Budget → Edit and link each to a bank account; uploaded transfers to that account (by name or last four digits) fill the row.
+- The emergency fund is an old wooden water tower whose gauge fills as the balance grows.
 
-Built with Three.js by Jordan Reeher / Invert LLC.
+## Running it
+
+It's a single HTML file using Three.js r128 from cdnjs. Open it in a browser, or serve the folder:
+
+```
+npx serve .
+```
+
+## Status
+
+Prototype with a sample budget. The sample data lives in the `SAMPLE` constant; edits are kept in localStorage under `budget-house-v3` near the top of the script.
+
+Planned: Plaid (Trial plan) for real transactions, Vite + Three.js build, Blender `.glb` models, Node/Express backend on Railway.
